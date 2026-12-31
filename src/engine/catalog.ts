@@ -1,6 +1,10 @@
 import { BlueprintMeta, CategoryInfo, Difficulty, BuildSize, BiomeType, CategoryId } from './types';
 import { buildExpansionBlueprints } from './expansionCatalog';
 import { buildCuratedBlueprints } from './curatedCatalog';
+import { buildPack1Blueprints } from './packs/pack1Catalog';
+import { buildPack2Blueprints } from './packs/pack2Catalog';
+import { buildPack3Blueprints } from './packs/pack3Catalog';
+import { buildPack4Blueprints } from './packs/pack4Catalog';
 
 const BASE_CATEGORIES: Omit<CategoryInfo, 'count'>[] = [
   { id: 'all', label: 'All Blueprints', shortLabel: 'All', description: 'Full architectural archive', accent: '#E5A95E' },
@@ -257,6 +261,10 @@ export const ALL_BLUEPRINTS: BlueprintMeta[] = [
   ...expand('decor', DECOR_ENTRIES, 136),
   ...buildExpansionBlueprints(151),
   ...buildCuratedBlueprints(361),
+  ...buildPack1Blueprints(409),
+  ...buildPack2Blueprints(487),
+  ...buildPack3Blueprints(565),
+  ...buildPack4Blueprints(643),
 ];
 
 export const CATEGORIES: CategoryInfo[] = BASE_CATEGORIES.map((cat) => ({
@@ -267,7 +275,7 @@ export const CATEGORIES: CategoryInfo[] = BASE_CATEGORIES.map((cat) => ({
       : ALL_BLUEPRINTS.filter((b) => b.category === cat.id).length,
 }));
 
-export const FILTER_STYLES = [
+const BASE_FILTER_STYLES = [
   'All',
   'Canal Row',
   'Terraced Row',
@@ -284,6 +292,58 @@ export const FILTER_STYLES = [
   'Shogun Villa',
   'Cliff Villa',
   'Copper Manor',
+  'French Château',
+  'Victorian Gothic',
+  'Cantilever Palace',
+  'Samurai Castle',
+  'Oasis Palace',
+  'Alpine Ski Lodge',
+  'Neoclassical Villa',
+  'Brutalist Atrium',
+  'Tudor Estate',
+  'Amalfi Cliff Estate',
+  'Nordic Fortress',
+  'Baroque Palace',
+  'Cloud Citadel',
+  'Gothic Cathedral',
+  'Clocktower Plaza',
+  'Coastal Lighthouse',
+  'Harbor Wharf',
+  'Galleon Ship',
+  'Arcane Academy',
+  'Dwarven Gatehouse',
+  'Pagoda Complex',
+  'Aqueduct Town',
+  'Colosseum Arena',
+  'Steampunk Airship',
+  'Desert Bazaar',
+  'Cliff Monastery',
+  'Witch Cottage',
+  'Glasshouse Cottage',
+  'Hobbit Burrow',
+  'Mushroom Manor',
+  'Stilt Boathouse',
+  'Elven Spire',
+  'Artisan Bakery',
+  'Cliff Hermitage',
+  'Windmill Cottage',
+  'Overgrown Manor',
+  'Nordic Longhouse',
+  'Cherry Teahouse',
+  'River Twin-Cottage',
+  'Lush Sinkhole',
+  'Amethyst Geode',
+  'Vault Bunker',
+  'Dwarf Forge',
+  'Atlantis Dome',
+  'Storage Rotunda',
+  'Trading Cathedral',
+  'Waterwheel Tower',
+  'Greenhouse Dome',
+  'Iron Foundry',
+  'Arcane Orrery',
+  'Dragon Bridge',
+  'Royal Throne Hall',
   '2-Color Mansion',
   'Cave House',
   'Waterfall Cave',
@@ -313,6 +373,10 @@ export const FILTER_STYLES = [
   'Auto Farm',
   'Bridge',
 ];
+
+export const FILTER_STYLES: string[] = Array.from(
+  new Set([...BASE_FILTER_STYLES, ...ALL_BLUEPRINTS.map((b) => b.style)]),
+);
 
 export const FILTER_BIOMES: (BiomeType | 'All')[] = [
   'All',

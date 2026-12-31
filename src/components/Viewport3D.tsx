@@ -5,7 +5,9 @@ import {
   BuildPhase,
   GeneratedBuild,
   VoxelBlock,
+  generateEnvironmentVoxels,
   getBlockDef,
+  getEnvironmentPreset,
   resolveBlockWithPalette,
 } from '../engine';
 import { getBlockTexture } from '../engine/textures';
@@ -24,6 +26,7 @@ interface Viewport3DProps {
   ghostPreview: boolean;
   autoRotate: boolean;
   showGrid: boolean;
+  environmentId: string; // 'none' or one of the 32 EnvironmentPreset IDs
   cameraPreset?: { mode: CameraPreset; seq: number };
   resetSignal: number;
   selectedBlock: VoxelBlock | null;
@@ -186,6 +189,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   ghostPreview,
   autoRotate,
   showGrid,
+  environmentId,
   cameraPreset,
   resetSignal,
   selectedBlock,
@@ -198,7 +202,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const modelGroupRef = useRef<THREE.Group | null>(null);
+  const envGroupRef = useRef<THREE.Group | null>(null);
   const gridGroupRef = useRef<THREE.Group | null>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
   const hoverBoxRef = useRef<THREE.LineSegments | null>(null);
   const selectBoxRef = useRef<THREE.LineSegments | null>(null);
   const pickablesRef = useRef<THREE.Object3D[]>([]);
@@ -250,13 +256,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 5;
     sun.shadow.camera.far = 90;
-    const d = 22;
+    const d = 26;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
     sun.shadow.camera.bottom = -d;
     sun.shadow.bias = -0.0008;
     scene.add(sun);
+    sunLightRef.current = sun;
 
     const rim = new THREE.DirectionalLight('#60A5FA', 0.55);
     rim.position.set(-20, 14, -18);
@@ -269,13 +276,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     gridGroup.add(grid);
 
     const nSprite = makeCardinalSprite('N', '-Z', '#E5A95E');
-    nSprite.position.set(0, 0.2, -14);
+    nSprite.position.set(0, 1.4, -22);
     const sSprite = makeCardinalSprite('S', '+Z', '#FAFAFA');
-    sSprite.position.set(0, 0.2, 14);
+    sSprite.position.set(0, 1.4, 22);
     const eSprite = makeCardinalSprite('E', '+X', '#D4D4D8');
-    eSprite.position.set(14, 0.2, 0);
+    eSprite.position.set(22, 1.4, 0);
     const wSprite = makeCardinalSprite('W', '-X', '#D4D4D8');
-    wSprite.position.set(-14, 0.2, 0);
+    wSprite.position.set(-22, 1.4, 0);
     gridGroup.add(nSprite, sSprite, eSprite, wSprite);
 
     const shadowPlane = new THREE.Mesh(
@@ -288,6 +295,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     gridGroup.add(shadowPlane);
     scene.add(gridGroup);
     gridGroupRef.current = gridGroup;
+
+    // Container for surrounding 3D Minecraft environment (InstancedMesh batched)
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+    envGroupRef.current = envGroup;
 
     // Container for voxel build
     const modelGroup = new THREE.Group();
@@ -392,6 +404,91 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   useEffect(() => {
     if (gridGroupRef.current) gridGroupRef.current.visible = showGrid;
   }, [showGrid]);
+
+  // Build & batch the selected surrounding 3D world environment using InstancedMesh (60 FPS)
+  useEffect(() => {
+    const envGroup = envGroupRef.current;
+    const scene = sceneRef.current;
+    const sun = sunLightRef.current;
+    if (!envGroup || !scene) return;
+
+    while (envGroup.children.length > 0) {
+      const child = envGroup.children[0];
+      envGroup.remove(child);
+      if (child instanceof THREE.InstancedMesh) {
+        child.dispose();
+      }
+    }
+
+    const preset = environmentId !== 'none' ? getEnvironmentPreset(environmentId) : undefined;
+    if (!preset) {
+      scene.background = new THREE.Color('#070709');
+      scene.fog = new THREE.Fog('#070709', 48, 108);
+      if (sun) sun.color.set('#FFFBEB');
+      return;
+    }
+
+    scene.background = new THREE.Color(preset.skyColor);
+    scene.fog = new THREE.Fog(preset.fogColor, 42, 98);
+    if (sun) sun.color.set(preset.sunColor);
+
+    const voxels = generateEnvironmentVoxels(preset, build.width, build.depth, build.meta.seed);
+    const byBlock = new Map<string, { x: number; y: number; z: number }[]>();
+    for (const v of voxels) {
+      let arr = byBlock.get(v.blockId);
+      if (!arr) {
+        arr = [];
+        byBlock.set(v.blockId, arr);
+      }
+      arr.push(v);
+    }
+
+    const dummy = new THREE.Object3D();
+    for (const [blockId, list] of byBlock.entries()) {
+      const def = getBlockDef(blockId);
+      const mat = getMaterial(blockId, false);
+      const geo =
+        def.shape === 'water' || def.shape === 'lava'
+          ? waterGeo
+          : def.shape === 'flower' || def.shape === 'grass_tuft'
+          ? flowerGeo
+          : def.shape === 'crop'
+          ? cropGeo
+          : def.shape === 'lilypad'
+          ? carpetGeo
+          : def.shape === 'lantern'
+          ? lanternGeo
+          : def.shape === 'fence'
+          ? fencePostGeo
+          : fullGeo;
+
+      const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      mesh.receiveShadow = true;
+      mesh.castShadow = !def.transparent && def.shape === 'full';
+      const yOff =
+        def.shape === 'water' || def.shape === 'lava'
+          ? -0.075
+          : def.shape === 'flower' || def.shape === 'grass_tuft'
+          ? -0.22
+          : def.shape === 'crop'
+          ? -0.16
+          : def.shape === 'lilypad'
+          ? -0.46
+          : def.shape === 'lantern'
+          ? -0.22
+          : 0;
+
+      for (let i = 0; i < list.length; i++) {
+        dummy.position.set(list[i].x, list[i].y + yOff, list[i].z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      envGroup.add(mesh);
+    }
+  }, [environmentId, build.meta.id, build.width, build.depth, build.meta.seed]);
 
   // Reframe camera when switching builds, pressing Reset, or selecting a Camera Preset
   useEffect(() => {

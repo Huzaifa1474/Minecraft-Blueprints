@@ -6,6 +6,7 @@ import { generateMedieval } from './generators/medieval';
 import { generateUnderground } from './generators/underground';
 import { generateFarm } from './generators/farms';
 import { generateDecor } from './generators/decor';
+import { generateExpansion } from './generators/expansion';
 
 const buildCache = new Map<string, GeneratedBuild>();
 
@@ -14,30 +15,34 @@ export function generateBlueprint(meta: BlueprintMeta): GeneratedBuild {
   if (cached) return cached;
 
   let builder;
-  switch (meta.category) {
-    case 'starter':
-      builder = generateStarter(meta);
-      break;
-    case 'cottages':
-      builder = generateCottage(meta);
-      break;
-    case 'modern':
-      builder = generateModern(meta);
-      break;
-    case 'medieval':
-      builder = generateMedieval(meta);
-      break;
-    case 'underground':
-      builder = generateUnderground(meta);
-      break;
-    case 'farms':
-      builder = generateFarm(meta);
-      break;
-    case 'decor':
-      builder = generateDecor(meta);
-      break;
-    default:
-      builder = generateStarter(meta);
+  if (meta.id.startsWith('exp-')) {
+    builder = generateExpansion(meta);
+  } else {
+    switch (meta.category) {
+      case 'starter':
+        builder = generateStarter(meta);
+        break;
+      case 'cottages':
+        builder = generateCottage(meta);
+        break;
+      case 'modern':
+        builder = generateModern(meta);
+        break;
+      case 'medieval':
+        builder = generateMedieval(meta);
+        break;
+      case 'underground':
+        builder = generateUnderground(meta);
+        break;
+      case 'farms':
+        builder = generateFarm(meta);
+        break;
+      case 'decor':
+        builder = generateDecor(meta);
+        break;
+      default:
+        builder = generateStarter(meta);
+    }
   }
 
   const result = builder.finalize(meta);
@@ -49,3 +54,4 @@ export * from './types';
 export * from './blocks';
 export * from './palettes';
 export * from './catalog';
+export * from './environments';

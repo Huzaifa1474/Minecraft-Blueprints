@@ -10,6 +10,7 @@ import {
   Grid,
   Layers,
   Minus,
+  Mountain,
   Pause,
   Play,
   Plus,
@@ -22,11 +23,16 @@ import {
 import {
   BlueprintMeta,
   BuildPhase,
+  ENVIRONMENT_PRESETS,
+  ENV_GROUPS,
+  EnvGroup,
   PHASE_META,
   VoxelBlock,
   generateBlueprint,
   getBlockDef,
+  getEnvironmentPreset,
   getOrientationTip,
+  pickAutoEnvironment,
   resolveBlockWithPalette,
 } from '../engine';
 import { CameraPreset, Viewport3D } from './Viewport3D';
@@ -66,10 +72,26 @@ export const BuilderWorkspace: React.FC<Props> = ({
   const [ghostPreview, setGhostPreview] = useState(true);
   const [autoRotate, setAutoRotate] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
+  const [envChoice, setEnvChoice] = useState<string>('auto');
+  const [showEnvPicker, setShowEnvPicker] = useState(false);
+  const [activeEnvGroup, setActiveEnvGroup] = useState<EnvGroup>('Mountains');
   const [cameraPreset, setCameraPreset] = useState<{ mode: CameraPreset; seq: number }>({
     mode: 'iso',
     seq: 0,
   });
+
+  const resolvedEnvId = useMemo(() => {
+    if (envChoice === 'none') return 'none';
+    if (envChoice === 'auto') {
+      return pickAutoEnvironment(meta.biome, meta.category, meta.style);
+    }
+    return envChoice;
+  }, [envChoice, meta.biome, meta.category, meta.style]);
+
+  const activeEnvPreset = useMemo(
+    () => (resolvedEnvId === 'none' ? undefined : getEnvironmentPreset(resolvedEnvId)),
+    [resolvedEnvId],
+  );
   const [resetSignal, setResetSignal] = useState(0);
 
   const [selectedBlock, setSelectedBlock] = useState<VoxelBlock | null>(null);
@@ -270,6 +292,22 @@ export const BuilderWorkspace: React.FC<Props> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
+            onClick={() => setShowEnvPicker((v) => !v)}
+            title="Choose from 32 surrounding 3D world environments (grass, mountains, forests, water, caves)"
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              showEnvPicker || resolvedEnvId !== 'none'
+                ? 'border-[#E5A95E]/60 bg-[#E5A95E]/15 text-[#F3CA92]'
+                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20'
+            }`}
+          >
+            <Mountain className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline max-w-[125px] truncate">
+              {activeEnvPreset ? activeEnvPreset.name : 'CAD Only'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setSplit2D((v) => !v)}
             title="Toggle side-by-side 2D Layer Plan (Shortcut: 2)"
             className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
@@ -383,6 +421,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 ghostPreview={ghostPreview}
                 autoRotate={autoRotate}
                 showGrid={showGrid}
+                environmentId={resolvedEnvId}
                 cameraPreset={cameraPreset}
                 resetSignal={resetSignal}
                 selectedBlock={selectedBlock}
@@ -449,6 +488,106 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   );
                 })}
               </div>
+
+              {/* Floating 32-Environment Studio Selector Drawer */}
+              {showEnvPicker && (
+                <div className="absolute top-16 right-4 z-20 w-[336px] max-h-[76%] flex flex-col framer-hud rounded-2xl overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08]">
+                    <div>
+                      <h3 className="font-display text-xs font-semibold text-[#FAFAFA]">
+                        3D World Environment (32)
+                      </h3>
+                      <p className="text-[10px] text-[#71717A] mt-0.5">
+                        Wrap surrounding terrain around the build
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowEnvPicker(false)}
+                      className="p-1 text-[#71717A] hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Quick Auto / Off toggle */}
+                  <div className="grid grid-cols-2 gap-1.5 p-2.5 border-b border-white/[0.07]">
+                    <button
+                      type="button"
+                      onClick={() => setEnvChoice('auto')}
+                      className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        envChoice === 'auto'
+                          ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
+                          : 'border-white/[0.08] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                      }`}
+                    >
+                      Auto Biome
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEnvChoice('none')}
+                      className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        envChoice === 'none'
+                          ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
+                          : 'border-white/[0.08] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                      }`}
+                    >
+                      CAD Grid Only
+                    </button>
+                  </div>
+
+                  {/* Group tabs */}
+                  <div className="flex gap-1 overflow-x-auto no-scrollbar px-2.5 py-2 border-b border-white/[0.07]">
+                    {ENV_GROUPS.map((grp) => (
+                      <button
+                        key={grp}
+                        type="button"
+                        onClick={() => setActiveEnvGroup(grp)}
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                          activeEnvGroup === grp
+                            ? 'bg-white/[0.15] text-[#FAFAFA]'
+                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                        }`}
+                      >
+                        {grp}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Preset list */}
+                  <div className="flex-1 overflow-y-auto p-2 space-y-1">
+                    {ENVIRONMENT_PRESETS.filter((e) => e.group === activeEnvGroup).map((env) => {
+                      const isSelected = resolvedEnvId === env.id;
+                      return (
+                        <button
+                          key={env.id}
+                          type="button"
+                          onClick={() => setEnvChoice(env.id)}
+                          className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-[#E5A95E]/70 bg-[#E5A95E]/12 text-[#FAFAFA]'
+                              : 'border-white/[0.06] bg-white/[0.02] text-[#D4D4D8] hover:bg-white/[0.06]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-medium truncate">{env.name}</div>
+                            <div className="text-[10px] text-[#71717A] truncate">{env.subtitle}</div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {env.swatches.map((hex, idx) => (
+                              <span
+                                key={idx}
+                                className="h-2.5 w-2.5 rounded-full border border-white/15"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Exact Block & Orientation Inspector */}
               {inspectedBlock && inspectedDef && (

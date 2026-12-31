@@ -33,10 +33,10 @@ interface GalleryViewProps {
 }
 
 const SPOTLIGHT_ITEMS = [
-  { id: 'modern-01', short: '01  Grand Estate' },
-  { id: 'underground-01', short: '02  Cave House' },
-  { id: 'modern-02', short: '03  Nordic Mansion' },
-  { id: 'medieval-01', short: '04  Pagoda' },
+  { id: 'exp-waterfall_grotto_mansion-01', short: '01  Waterfall Cliff' },
+  { id: 'modern-01', short: '02  Grand Estate' },
+  { id: 'exp-treehouse_canopy-01', short: '03  Treehouse' },
+  { id: 'exp-japanese_ryokan_onsen-01', short: '04  Onsen Ryokan' },
 ];
 
 export const GalleryView: React.FC<GalleryViewProps> = ({
@@ -108,18 +108,28 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
   const orderedBlueprints = useMemo(() => {
     if (sortMode === 'index') return ALL_BLUEPRINTS;
+    // Lead curated archive with our brand-new 200 YouTube-inspired builds interleaved with original 150!
     const priorityOrder: CategoryId[] = [
       'modern',
       'underground',
-      'starter',
       'cottages',
       'medieval',
       'farms',
+      'starter',
       'decor',
     ];
     const buckets = new Map<CategoryId, BlueprintMeta[]>();
     for (const c of priorityOrder) buckets.set(c, []);
-    for (const bp of ALL_BLUEPRINTS) buckets.get(bp.category)?.push(bp);
+    // Put expansion builds (#151-#350) interleaved cleanly alongside #001-#150
+    const expList = ALL_BLUEPRINTS.filter((b) => b.index > 150);
+    const origList = ALL_BLUEPRINTS.filter((b) => b.index <= 150);
+    const combined: BlueprintMeta[] = [];
+    const maxPair = Math.max(expList.length, origList.length);
+    for (let i = 0; i < maxPair; i++) {
+      if (expList[i]) combined.push(expList[i]);
+      if (origList[i]) combined.push(origList[i]);
+    }
+    for (const bp of combined) buckets.get(bp.category)?.push(bp);
     const result: BlueprintMeta[] = [];
     const maxLen = Math.max(...Array.from(buckets.values()).map((arr) => arr.length));
     for (let i = 0; i < maxLen; i++) {
@@ -262,7 +272,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   setSearch(e.target.value);
                   setVisibleLimit(48);
                 }}
-                placeholder="Search 150 builds..."
+                placeholder={`Search ${ALL_BLUEPRINTS.length} builds...`}
                 className="w-full rounded-full bg-white/[0.04] border border-white/[0.09] pl-8 pr-8 py-1.5 text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-white/30 focus:bg-white/[0.06] transition-all"
               />
               {search ? (
@@ -309,7 +319,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 text-xs text-[#A1A1AA]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#E5A95E]" />
-                  <span>150 procedurally engineered 3D blueprints</span>
+                  <span>{ALL_BLUEPRINTS.length} unique 3D blueprints · 32 live 3D world environments</span>
                 </div>
 
                 <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.04em] leading-[1.03] text-[#FAFAFA]">
@@ -317,7 +327,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 </h1>
 
                 <p className="text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed max-w-lg">
-                  Explore two-tone grand mansions, sculpted mountain cave homes, pagodas, and survival sanctuaries with interactive 3D X-ray cutaways, exact stair orientations, and layer-by-layer build plans.
+                  Explore two-tone grand mansions, waterfall cliff caves, canopy treehouses, sky islands, and Japanese ryokans—complete with 32 surrounding 3D world environments, X-ray cutaways, and layer-by-layer build plans.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -344,12 +354,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 {/* Minimal Spec Strip */}
                 <div className="grid grid-cols-3 gap-6 pt-5 border-t border-white/[0.07] max-w-md">
                   <div>
-                    <div className="font-display text-xl font-semibold text-[#FAFAFA]">150</div>
+                    <div className="font-display text-xl font-semibold text-[#FAFAFA]">
+                      {ALL_BLUEPRINTS.length}
+                    </div>
                     <div className="text-[11px] text-[#71717A] mt-0.5">Unique 3D structures</div>
                   </div>
                   <div>
-                    <div className="font-display text-xl font-semibold text-[#FAFAFA]">6 steps</div>
-                    <div className="text-[11px] text-[#71717A] mt-0.5">Interactive CAD timeline</div>
+                    <div className="font-display text-xl font-semibold text-[#FAFAFA]">32 worlds</div>
+                    <div className="text-[11px] text-[#71717A] mt-0.5">Surrounding 3D terrain</div>
                   </div>
                   <div>
                     <div className="font-display text-xl font-semibold text-[#FAFAFA]">8 themes</div>
@@ -504,7 +516,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               </button>
 
               {/* Quick Style Shortcuts right inline */}
-              {(['2-Color Mansion', 'Cave House', 'Pagoda', 'Mushroom', 'Castle'] as const).map(
+              {(['2-Color Mansion', 'Waterfall Cave', 'Treehouse', 'Sky Island', 'Ryokan Onsen', 'Alpine Chalet'] as const).map(
                 (st) => {
                   const active = styleFilter === st;
                   return (

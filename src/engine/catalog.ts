@@ -1,14 +1,15 @@
 import { BlueprintMeta, CategoryInfo, Difficulty, BuildSize, BiomeType, CategoryId } from './types';
+import { buildExpansionBlueprints } from './expansionCatalog';
 
-export const CATEGORIES: CategoryInfo[] = [
-  { id: 'all', label: 'All Blueprints', shortLabel: 'All', count: 150, description: 'Full architectural archive', accent: '#10B981' },
-  { id: 'modern', label: '2-Color Mansions & Villas', shortLabel: 'Mansions', count: 25, description: 'Two-tone 2-floor estates', accent: '#38BDF8' },
-  { id: 'underground', label: 'Cave Houses & Bunkers', shortLabel: 'Cave Houses', count: 20, description: 'Mountain arch & cliff homes', accent: '#A855F7' },
-  { id: 'starter', label: 'Starter & Survival', shortLabel: 'Starter', count: 25, description: 'Compact day-one bases', accent: '#22C55E' },
-  { id: 'cottages', label: 'Cozy Cottages & Fantasy', shortLabel: 'Cottages', count: 25, description: 'Mushrooms, huts & burrows', accent: '#EC4899' },
-  { id: 'medieval', label: 'Medieval, Japanese & Rustic', shortLabel: 'Medieval', count: 25, description: 'Pagodas, halls & castles', accent: '#F59E0B' },
-  { id: 'farms', label: 'Farms & Redstone', shortLabel: 'Farms', count: 15, description: 'Auto crops, barns & halls', accent: '#EF4444' },
-  { id: 'decor', label: 'Exterior & Interior Decor', shortLabel: 'Decor', count: 15, description: 'Fountains, bridges & rooms', accent: '#14B8A6' },
+const BASE_CATEGORIES: Omit<CategoryInfo, 'count'>[] = [
+  { id: 'all', label: 'All Blueprints', shortLabel: 'All', description: 'Full architectural archive', accent: '#E5A95E' },
+  { id: 'modern', label: '2-Color Mansions & Villas', shortLabel: 'Mansions', description: 'Two-tone 2-floor estates', accent: '#E5A95E' },
+  { id: 'underground', label: 'Cave Houses & Bunkers', shortLabel: 'Cave Houses', description: 'Mountain arch & cliff homes', accent: '#E5A95E' },
+  { id: 'cottages', label: 'Fantasy, Treehouses & Isles', shortLabel: 'Fantasy', description: 'Treehouses, sky isles & domes', accent: '#E5A95E' },
+  { id: 'medieval', label: 'Medieval, Japanese & Rustic', shortLabel: 'Medieval', description: 'Ryokans, mills & castles', accent: '#E5A95E' },
+  { id: 'starter', label: 'Starter & Ocean Domes', shortLabel: 'Starter', description: 'Day-one bases & sea domes', accent: '#E5A95E' },
+  { id: 'farms', label: 'Farms, Mills & Redstone', shortLabel: 'Farms', description: 'Windmills, barns & halls', accent: '#E5A95E' },
+  { id: 'decor', label: 'Exterior & Interior Decor', shortLabel: 'Decor', description: 'Fountains, bridges & rooms', accent: '#E5A95E' },
 ];
 
 type RawEntry = [
@@ -252,29 +253,47 @@ export const ALL_BLUEPRINTS: BlueprintMeta[] = [
   ...expand('underground', UNDERGROUND_ENTRIES, 101),
   ...expand('farms', FARM_ENTRIES, 121),
   ...expand('decor', DECOR_ENTRIES, 136),
+  ...buildExpansionBlueprints(151),
 ];
+
+export const CATEGORIES: CategoryInfo[] = BASE_CATEGORIES.map((cat) => ({
+  ...cat,
+  count:
+    cat.id === 'all'
+      ? ALL_BLUEPRINTS.length
+      : ALL_BLUEPRINTS.filter((b) => b.category === cat.id).length,
+}));
 
 export const FILTER_STYLES = [
   'All',
   '2-Color Mansion',
   'Cave House',
+  'Waterfall Cave',
+  'Cave Fortress',
+  'Ice Cave',
+  'Treehouse',
+  'Sky Island',
+  'Alpine Chalet',
+  'Mediterranean',
+  'Ryokan Onsen',
+  'Waterwheel Mill',
+  'Windmill',
+  'Underwater Dome',
+  'Observatory',
+  'Cliff Shrine',
+  'Canal House',
   'Cabin',
   'A-Frame',
-  'L-Shaped',
   'Mushroom',
   'Hobbit',
   'Witch Hut',
-  'Pool Villa',
-  'Cliff Glass',
   'Pagoda',
   'Longhouse',
-  'Townhouse',
   'Castle',
   'Bunker',
   'Geode',
   'Auto Farm',
   'Bridge',
-  'Gazebo',
 ];
 
 export const FILTER_BIOMES: (BiomeType | 'All')[] = [

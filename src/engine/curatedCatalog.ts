@@ -383,7 +383,8 @@ export function buildCuratedBlueprints(startIndex = 361): BlueprintMeta[] {
 
   for (const spec of CURATED_SPECS) {
     const slugBase = spec.archetype.replace(/_/g, '-');
-    for (let i = 0; i < spec.count; i++) {
+    // Strict 1-of-1 invariant: emit only flagship variant 0 per unique archetype
+    for (let i = 0; i < 1; i++) {
       const name = spec.names[i] || `${spec.styleLabel} Curated #${i + 1}`;
       const biome = spec.biomes[i % spec.biomes.length];
       const difficulty = spec.difficulties[i % spec.difficulties.length];

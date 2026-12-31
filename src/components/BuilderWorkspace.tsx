@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   Bookmark,
@@ -39,6 +40,7 @@ import { CameraPreset, Viewport3D } from './Viewport3D';
 import { LayerGrid2D } from './LayerGrid2D';
 import { UtilityPanel } from './UtilityPanel';
 import { BlockIsoIcon } from './BlockIsoIcon';
+import { SPRING_PANEL, SPRING_PILL } from './motionPrimitives';
 
 interface Props {
   meta: BlueprintMeta;
@@ -244,36 +246,39 @@ export const BuilderWorkspace: React.FC<Props> = ({
       {/* === TERRACOTTA JOINERY ATELIER STUDIO HEADER === */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#D9CEB8] bg-[#FFF8EA] px-3 sm:px-4">
         <div className="flex items-center gap-2.5 min-w-0">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={onBack}
             className="flex shrink-0 items-center gap-1.5 rounded-md border border-[#D9CEB8] bg-[#F8F3E7] px-3 py-1.5 text-xs font-semibold text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Archive</span>
-          </button>
+            <span className="hidden sm:inline">Index</span>
+          </motion.button>
 
           {/* Prev / Next Switcher */}
           <div className="hidden md:flex items-center rounded-md border border-[#D9CEB8] bg-[#F8F3E7] p-0.5 shrink-0">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
               onClick={() => onNavigateBuild(-1)}
               title="Previous blueprint"
               className="p-1 text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
+            </motion.button>
             <span className="px-2 font-mono font-mono-cad tabular-nums text-[11px] font-semibold text-[#B54827]">
               #{String(meta.index).padStart(3, '0')}
             </span>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
               onClick={() => onNavigateBuild(1)}
               title="Next blueprint"
               className="p-1 text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            </motion.button>
           </div>
 
           <div className="min-w-0 pl-1">
@@ -293,8 +298,9 @@ export const BuilderWorkspace: React.FC<Props> = ({
 
         {/* Atelier Studio Mode Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => setShowEnvPicker((v) => !v)}
             title="Choose from 32 surrounding 3D world environments (grass, mountains, forests, water, caves)"
             className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
@@ -309,10 +315,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
             <span className="hidden lg:inline max-w-[130px] truncate">
               {activeEnvPreset ? activeEnvPreset.name : 'CAD Only'}
             </span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => setSplit2D((v) => !v)}
             title="Toggle side-by-side 2D Layer Plan (Shortcut: 2)"
             className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
@@ -323,10 +330,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
           >
             <SquareSplitHorizontal className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">2D Plan</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => setXray((v) => !v)}
             title="Toggle X-Ray Cutaway (Shortcut: X)"
             className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
@@ -337,10 +345,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
           >
             <Scan className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">X-Ray</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => setGhostPreview((v) => !v)}
             title="Toggle Ghost Block Preview (Shortcut: G)"
             className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
@@ -351,12 +360,13 @@ export const BuilderWorkspace: React.FC<Props> = ({
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">Ghost</span>
-          </button>
+          </motion.button>
 
           <div className="h-4 w-[1px] bg-[#D9CEB8] mx-0.5 hidden sm:block" />
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
             onClick={() => setAutoRotate((v) => !v)}
             title="Auto-rotate turntable (Shortcut: R)"
             className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
@@ -366,10 +376,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
             }`}
           >
             <RotateCw className="w-3.5 h-3.5" />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
             onClick={() => setShowGrid((v) => !v)}
             title="Toggle CAD grid & compass"
             className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
@@ -379,10 +390,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
             }`}
           >
             <Grid className="w-3.5 h-3.5" />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
             onClick={() => {
               setCameraPreset({ mode: 'iso', seq: Date.now() });
               setResetSignal((n) => n + 1);
@@ -391,10 +403,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
             className="p-1.5 rounded-md border border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827] transition-colors cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5" />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
             onClick={onToggleBookmark}
             title={bookmarked ? 'Remove bookmark' : 'Save blueprint'}
             className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
@@ -404,7 +417,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" fill={bookmarked ? 'currentColor' : 'none'} />
-          </button>
+          </motion.button>
         </div>
       </header>
 
@@ -434,41 +447,51 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 onHoverBlock={setHoveredBlock}
               />
 
-              {/* Floating Dark Blueprint-Slate Step Telemetry Card */}
-              <div className="pointer-events-none absolute top-3.5 left-3.5 max-w-[330px] rounded-xl bg-[#101822]/88 backdrop-blur-md border border-white/15 px-3.5 py-3 text-[#F8F3E7] shadow-xl">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-mono font-mono-cad tabular-nums text-[10px] font-semibold tracking-wider text-[#E76B42]">
-                    STEP 0{currentPhase}/06
-                  </span>
-                  <span className="font-display font-semibold text-[#FFF8EA]">
-                    {PHASE_META[currentPhase].title}
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#C8D1DC] mt-1 leading-snug">
-                  {PHASE_META[currentPhase].description}{' '}
-                  <span className="font-mono font-mono-cad tabular-nums text-[#F2B355]">
-                    ({currentStepMats.total} blocks)
-                  </span>
-                </p>
-                {currentStepMats.top.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-2.5">
-                    {currentStepMats.top.map(({ blockId, count, def }) => (
-                      <span
-                        key={blockId}
-                        className="inline-flex items-center gap-1 rounded-md bg-white/[0.07] border border-white/12 px-2 py-0.5 text-[10px] text-[#F8F3E7]"
-                      >
-                        <BlockIsoIcon def={def} size={13} />
-                        <span className="font-mono font-mono-cad tabular-nums text-[#F2B355]">
-                          {count}×
-                        </span>
-                        <span className="truncate max-w-[82px]">{def.name}</span>
+              {/* Floating Dark Blueprint-Slate Step Telemetry Card with AnimatePresence */}
+              <div className="pointer-events-none absolute top-3.5 left-3.5 max-w-[330px] rounded-xl bg-[#101822]/88 backdrop-blur-md border border-white/15 px-3.5 py-3 text-[#F8F3E7] shadow-xl overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={currentPhase}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-mono font-mono-cad tabular-nums text-[10px] font-semibold tracking-wider text-[#E76B42]">
+                        Step 0{currentPhase}/06
                       </span>
-                    ))}
-                  </div>
-                )}
+                      <span className="font-display font-semibold text-[#FFF8EA]">
+                        {PHASE_META[currentPhase].title}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#C8D1DC] mt-1 leading-snug">
+                      {PHASE_META[currentPhase].description}{' '}
+                      <span className="font-mono font-mono-cad tabular-nums text-[#F2B355]">
+                        ({currentStepMats.total} blocks)
+                      </span>
+                    </p>
+                    {currentStepMats.top.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2.5">
+                        {currentStepMats.top.map(({ blockId, count, def }) => (
+                          <span
+                            key={blockId}
+                            className="inline-flex items-center gap-1 rounded-md bg-white/[0.07] border border-white/12 px-2 py-0.5 text-[10px] text-[#F8F3E7]"
+                          >
+                            <BlockIsoIcon def={def} size={13} />
+                            <span className="font-mono font-mono-cad tabular-nums text-[#F2B355]">
+                              {count}×
+                            </span>
+                            <span className="truncate max-w-[82px]">{def.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              {/* Floating Dark Blueprint-Slate Camera Preset Pill */}
+              {/* Floating Dark Blueprint-Slate Camera Preset Pill with Shared-Layout Vermilion Pill */}
               <div className="hidden sm:flex items-center gap-0.5 absolute top-3.5 right-3.5 rounded-lg bg-[#101822]/88 backdrop-blur-md border border-white/15 p-1 shadow-lg">
                 {(
                   [
@@ -484,153 +507,178 @@ export const BuilderWorkspace: React.FC<Props> = ({
                       key={mode}
                       type="button"
                       onClick={() => setCameraPreset({ mode, seq: Date.now() })}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#E76B42] text-white font-semibold'
+                          ? 'text-white font-semibold'
                           : 'text-[#C8D1DC] hover:text-white hover:bg-white/[0.08]'
                       }`}
                     >
-                      {label}
+                      {active && (
+                        <motion.span
+                          layoutId="studioCamPill"
+                          transition={SPRING_PILL}
+                          className="absolute inset-0 rounded-md bg-[#E76B42] shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">{label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Floating 32-Environment Studio Selector Drawer */}
-              {showEnvPicker && (
-                <div className="absolute top-14 right-3.5 z-20 w-[336px] max-h-[76%] flex flex-col rounded-xl bg-[#101822]/94 backdrop-blur-md border border-white/18 text-[#F8F3E7] shadow-2xl overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-white/12">
-                    <div>
-                      <h3 className="font-display text-xs font-semibold text-[#FFF8EA]">
-                        3D World Environment (32)
-                      </h3>
-                      <p className="text-[10px] text-[#9FB0C4] mt-0.5">
-                        Wrap surrounding terrain around the build
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowEnvPicker(false)}
-                      className="p-1 text-[#9FB0C4] hover:text-white cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Quick Auto / Off toggle */}
-                  <div className="grid grid-cols-2 gap-1.5 p-2.5 border-b border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setEnvChoice('auto')}
-                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        envChoice === 'auto'
-                          ? 'bg-[#E76B42] text-white border-[#E76B42]'
-                          : 'border-white/12 bg-white/[0.05] text-[#C8D1DC] hover:text-white'
-                      }`}
-                    >
-                      Auto Biome
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEnvChoice('none')}
-                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        envChoice === 'none'
-                          ? 'bg-[#E76B42] text-white border-[#E76B42]'
-                          : 'border-white/12 bg-white/[0.05] text-[#C8D1DC] hover:text-white'
-                      }`}
-                    >
-                      CAD Grid Only
-                    </button>
-                  </div>
-
-                  {/* Group tabs */}
-                  <div className="flex gap-1 overflow-x-auto no-scrollbar px-2.5 py-2 border-b border-white/10">
-                    {ENV_GROUPS.map((grp) => (
-                      <button
-                        key={grp}
-                        type="button"
-                        onClick={() => setActiveEnvGroup(grp)}
-                        className={`shrink-0 rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
-                          activeEnvGroup === grp
-                            ? 'bg-white/18 text-[#FFF8EA]'
-                            : 'text-[#9FB0C4] hover:text-[#F8F3E7]'
-                        }`}
-                      >
-                        {grp}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Preset list */}
-                  <div className="flex-1 overflow-y-auto p-2 space-y-1">
-                    {ENVIRONMENT_PRESETS.filter((e) => e.group === activeEnvGroup).map((env) => {
-                      const isSelected = resolvedEnvId === env.id;
-                      return (
-                        <button
-                          key={env.id}
-                          type="button"
-                          onClick={() => setEnvChoice(env.id)}
-                          className={`w-full flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-all cursor-pointer ${
-                            isSelected
-                              ? 'border-[#E76B42] bg-[#E76B42]/18 text-[#FFF8EA]'
-                              : 'border-white/[0.08] bg-white/[0.03] text-[#D7E0EA] hover:bg-white/[0.08]'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <div className="text-xs font-medium truncate">{env.name}</div>
-                            <div className="text-[10px] text-[#9FB0C4] truncate">
-                              {env.subtitle}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            {env.swatches.map((hex, idx) => (
-                              <span
-                                key={idx}
-                                className="h-2.5 w-2.5 rounded-full border border-white/20"
-                                style={{ backgroundColor: hex }}
-                              />
-                            ))}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Exact Block & Orientation Inspector (Dark Blueprint-Slate HUD) */}
-              {inspectedBlock && inspectedDef && (
-                <div className="absolute bottom-3.5 left-3.5 right-3.5 sm:right-auto sm:w-[360px] rounded-xl bg-[#101822]/92 backdrop-blur-md border border-white/18 p-3.5 text-[#F8F3E7] shadow-2xl">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] border border-white/15">
-                        <BlockIsoIcon def={inspectedDef} size={28} />
+              {/* Floating 32-Environment Studio Selector Drawer with Spring Popover */}
+              <AnimatePresence>
+                {showEnvPicker && (
+                  <motion.div
+                    key="env-picker-drawer"
+                    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                    transition={SPRING_PANEL}
+                    className="absolute top-14 right-3.5 z-20 w-[336px] max-h-[76%] flex flex-col rounded-xl bg-[#101822]/94 backdrop-blur-md border border-white/18 text-[#F8F3E7] shadow-2xl overflow-hidden origin-top-right"
+                  >
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-white/12">
+                      <div>
+                        <h3 className="font-display text-xs font-semibold text-[#FFF8EA]">
+                          3D World Environment (32)
+                        </h3>
+                        <p className="text-[10px] text-[#9FB0C4] mt-0.5">
+                          Wrap surrounding terrain around the build
+                        </p>
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="font-display text-xs font-semibold text-[#FFF8EA] truncate">
-                          {inspectedDef.name}
-                        </h4>
-                        <div className="font-mono font-mono-cad tabular-nums text-[10px] text-[#9FB0C4] mt-0.5">
-                          XYZ ({inspectedBlock.x}, {inspectedBlock.y}, {inspectedBlock.z}) · Step{' '}
-                          {inspectedBlock.phase}
-                        </div>
-                      </div>
-                    </div>
-                    {selectedBlock && (
                       <button
                         type="button"
-                        onClick={() => setSelectedBlock(null)}
-                        className="text-[#9FB0C4] hover:text-white p-0.5 cursor-pointer"
+                        onClick={() => setShowEnvPicker(false)}
+                        className="p-1 text-[#9FB0C4] hover:text-white cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
-                    )}
-                  </div>
-                  <div className="mt-2.5 rounded-lg bg-[#E76B42]/16 border border-[#E76B42]/40 px-3 py-2 text-[11px] text-[#F2B355] font-medium">
-                    {getOrientationTip(inspectedBlock)}
-                  </div>
-                </div>
-              )}
+                    </div>
+
+                    {/* Quick Auto / Off toggle */}
+                    <div className="grid grid-cols-2 gap-1.5 p-2.5 border-b border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setEnvChoice('auto')}
+                        className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          envChoice === 'auto'
+                            ? 'bg-[#E76B42] text-white border-[#E76B42]'
+                            : 'border-white/12 bg-white/[0.05] text-[#C8D1DC] hover:text-white'
+                        }`}
+                      >
+                        Auto Biome
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEnvChoice('none')}
+                        className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          envChoice === 'none'
+                            ? 'bg-[#E76B42] text-white border-[#E76B42]'
+                            : 'border-white/12 bg-white/[0.05] text-[#C8D1DC] hover:text-white'
+                        }`}
+                      >
+                        CAD Grid Only
+                      </button>
+                    </div>
+
+                    {/* Group tabs */}
+                    <div className="flex gap-1 overflow-x-auto no-scrollbar px-2.5 py-2 border-b border-white/10">
+                      {ENV_GROUPS.map((grp) => (
+                        <button
+                          key={grp}
+                          type="button"
+                          onClick={() => setActiveEnvGroup(grp)}
+                          className={`shrink-0 rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                            activeEnvGroup === grp
+                              ? 'bg-white/18 text-[#FFF8EA]'
+                              : 'text-[#9FB0C4] hover:text-[#F8F3E7]'
+                          }`}
+                        >
+                          {grp}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Preset list */}
+                    <div className="flex-1 overflow-y-auto p-2 space-y-1">
+                      {ENVIRONMENT_PRESETS.filter((e) => e.group === activeEnvGroup).map((env) => {
+                        const isSelected = resolvedEnvId === env.id;
+                        return (
+                          <button
+                            key={env.id}
+                            type="button"
+                            onClick={() => setEnvChoice(env.id)}
+                            className={`w-full flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-[#E76B42] bg-[#E76B42]/18 text-[#FFF8EA]'
+                                : 'border-white/[0.08] bg-white/[0.03] text-[#D7E0EA] hover:bg-white/[0.08]'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-medium truncate">{env.name}</div>
+                              <div className="text-[10px] text-[#9FB0C4] truncate">
+                                {env.subtitle}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {env.swatches.map((hex, idx) => (
+                                <span
+                                  key={idx}
+                                  className="h-2.5 w-2.5 rounded-full border border-white/20"
+                                  style={{ backgroundColor: hex }}
+                                />
+                              ))}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Exact Block & Orientation Inspector with Spring Popover */}
+              <AnimatePresence>
+                {inspectedBlock && inspectedDef && (
+                  <motion.div
+                    key="block-inspector-popover"
+                    initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    transition={SPRING_PANEL}
+                    className="absolute bottom-3.5 left-3.5 right-3.5 sm:right-auto sm:w-[360px] rounded-xl bg-[#101822]/92 backdrop-blur-md border border-white/18 p-3.5 text-[#F8F3E7] shadow-2xl origin-bottom-left"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] border border-white/15">
+                          <BlockIsoIcon def={inspectedDef} size={28} />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="font-display text-xs font-semibold text-[#FFF8EA] truncate">
+                            {inspectedDef.name}
+                          </h4>
+                          <div className="font-mono font-mono-cad tabular-nums text-[10px] text-[#9FB0C4] mt-0.5">
+                            XYZ ({inspectedBlock.x}, {inspectedBlock.y}, {inspectedBlock.z}) · Step{' '}
+                            {inspectedBlock.phase}
+                          </div>
+                        </div>
+                      </div>
+                      {selectedBlock && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBlock(null)}
+                          className="text-[#9FB0C4] hover:text-white p-0.5 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-2.5 rounded-lg bg-[#E76B42]/16 border border-[#E76B42]/40 px-3 py-2 text-[11px] text-[#F2B355] font-medium">
+                      {getOrientationTip(inspectedBlock)}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {!inspectedBlock && (
                 <div className="pointer-events-none hidden sm:flex items-center gap-2.5 absolute bottom-3.5 left-3.5 rounded-lg bg-[#101822]/86 backdrop-blur-md border border-white/14 px-3.5 py-1.5 text-[10px] text-[#B8C5D4]">
@@ -646,25 +694,38 @@ export const BuilderWorkspace: React.FC<Props> = ({
               )}
             </div>
 
-            {split2D && (
-              <div className="w-[340px] xl:w-[400px] shrink-0 hidden md:block rounded-xl border border-[#D9CEB8] overflow-hidden shadow-[0_12px_28px_-18px_rgba(75,45,54,0.2)]">
-                <LayerGrid2D
-                  build={build}
-                  paletteId={paletteId}
-                  layerY={maxLayer}
-                  currentPhase={currentPhase}
-                  selectedBlock={selectedBlock}
-                  onSelectBlock={setSelectedBlock}
-                />
-              </div>
-            )}
+            {/* Smooth AnimatePresence Width + Opacity 2D Plan Split Pane */}
+            <AnimatePresence initial={false}>
+              {split2D && (
+                <motion.div
+                  key="split-2d-pane"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: 376, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={SPRING_PANEL}
+                  className="shrink-0 hidden md:block rounded-xl border border-[#D9CEB8] overflow-hidden shadow-[0_12px_28px_-18px_rgba(75,45,54,0.2)]"
+                >
+                  <div className="w-[376px] h-full">
+                    <LayerGrid2D
+                      build={build}
+                      paletteId={paletteId}
+                      layerY={maxLayer}
+                      currentPhase={currentPhase}
+                      selectedBlock={selectedBlock}
+                      onSelectBlock={setSelectedBlock}
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* === BOTTOM ATELIER 6-PHASE TIMELINE & Y-LAYER SCRUBBER === */}
           <div className="shrink-0 border-t border-[#D9CEB8] bg-[#FFF8EA] px-3 sm:px-4 py-2.5 space-y-2">
             <div className="flex items-center gap-2">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={handleTogglePlay}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#B54827] text-white hover:bg-[#9C3B1E] shadow-[0_2px_0_#7E2F17] transition-colors cursor-pointer"
                 title={isPlaying ? 'Pause step guide (Space)' : 'Play step-by-step build (Space)'}
@@ -674,10 +735,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 ) : (
                   <Play className="w-4 h-4 ml-0.5 fill-current" />
                 )}
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   setIsPlaying(false);
                   setCurrentPhase((p) => Math.max(1, p - 1) as BuildPhase);
@@ -686,7 +748,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 className="flex h-9 w-7 shrink-0 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
-              </button>
+              </motion.button>
 
               <div className="flex flex-1 gap-1.5 overflow-x-auto no-scrollbar">
                 {build.steps.map((step) => {
@@ -700,15 +762,22 @@ export const BuilderWorkspace: React.FC<Props> = ({
                         setIsPlaying(false);
                         setCurrentPhase(step.phase);
                       }}
-                      className={`relative shrink-0 flex-1 min-w-[92px] rounded-lg border px-2.5 py-1.5 text-left overflow-hidden transition-all cursor-pointer ${
+                      className={`relative shrink-0 flex-1 min-w-[92px] rounded-lg border px-2.5 py-1.5 text-left overflow-hidden transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#B54827] bg-[#B54827] text-white shadow-[0_2px_0_#7E2F17]'
+                          ? 'border-[#B54827] text-white'
                           : done
                           ? 'border-[#513817]/30 bg-[#F1E8D5] text-[#4B2D36] hover:border-[#513817]'
                           : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#806B6D] hover:text-[#4B2D36] hover:border-[#B54827]/50'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 text-[9.5px] leading-tight">
+                      {active && (
+                        <motion.span
+                          layoutId="studioPhasePill"
+                          transition={SPRING_PILL}
+                          className="absolute inset-0 rounded-[7px] bg-[#B54827] shadow-[0_2px_0_#7E2F17]"
+                        />
+                      )}
+                      <div className="relative z-10 flex items-center justify-between gap-1 text-[9.5px] leading-tight">
                         <span className="flex items-center gap-1 font-mono font-mono-cad tabular-nums">
                           {done ? (
                             <Check className="w-2.5 h-2.5 text-[#513817] shrink-0 stroke-[2.75]" />
@@ -731,7 +800,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                         </span>
                       </div>
                       <div
-                        className={`text-[10.5px] font-semibold leading-tight truncate mt-0.5 ${
+                        className={`relative z-10 text-[10.5px] font-semibold leading-tight truncate mt-0.5 ${
                           active ? 'text-white' : 'text-[#4B2D36]'
                         }`}
                       >
@@ -742,8 +811,9 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 })}
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   setIsPlaying(false);
                   setCurrentPhase((p) => Math.min(6, p + 1) as BuildPhase);
@@ -752,10 +822,11 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 className="flex h-9 w-7 shrink-0 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setStepOnly((v) => !v)}
                 className={`hidden sm:flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
                   stepOnly
@@ -766,13 +837,14 @@ export const BuilderWorkspace: React.FC<Props> = ({
               >
                 <Eye className="w-3.5 h-3.5" />
                 Step Only
-              </button>
+              </motion.button>
             </div>
 
             {/* Precision Y-Layer Scrubber */}
             <div className="flex flex-wrap items-center gap-2.5 rounded-lg bg-[#F8F3E7] border border-[#D9CEB8] px-3 py-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   const next = !layerEnabled;
                   setLayerEnabled(next);
@@ -786,27 +858,29 @@ export const BuilderWorkspace: React.FC<Props> = ({
               >
                 <Layers className="w-3.5 h-3.5" />
                 Y-Layer Cut
-              </button>
+              </motion.button>
 
               <div className="flex items-center gap-1">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => stepLayer(-1)}
                   disabled={maxLayer <= 0}
                   title="Down one block layer (↓)"
                   className="flex h-6 w-6 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
                 >
                   <Minus className="w-3 h-3" />
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => stepLayer(1)}
                   disabled={maxLayer >= build.height - 1}
                   title="Up one block layer (↑)"
                   className="flex h-6 w-6 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
-                </button>
+                </motion.button>
               </div>
 
               <div className="flex flex-1 min-w-[150px] items-center gap-3">
@@ -824,12 +898,13 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   aria-label="Layer height slider"
                 />
                 <span className="font-mono font-mono-cad tabular-nums text-[11px] font-semibold tracking-wider text-[#B54827] shrink-0 min-w-[92px] text-right">
-                  LAYER {maxLayer + 1} / {build.height}
+                  Layer {maxLayer + 1} / {build.height}
                 </span>
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 disabled={!layerEnabled}
                 onClick={() => setIsolateLayer((v) => !v)}
                 className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition-colors disabled:opacity-35 cursor-pointer ${
@@ -839,7 +914,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 }`}
               >
                 Single Layer
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ALL_BLUEPRINTS, BlueprintMeta } from './engine';
 import { GalleryView } from './components/GalleryView';
 import { BuilderWorkspace } from './components/BuilderWorkspace';
+import { EASE_ATELIER } from './components/motionPrimitives';
 
 export function App() {
   const [activeBuild, setActiveBuild] = useState<BlueprintMeta | null>(null);
@@ -42,24 +44,46 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F3E7] text-[#4B2D36]">
-      {activeBuild ? (
-        <BuilderWorkspace
-          meta={activeBuild}
-          initialEnvId={initialEnvId}
-          onBack={() => setActiveBuild(null)}
-          onNavigateBuild={handleNavigateBuild}
-          bookmarked={Boolean(bookmarks[activeBuild.id])}
-          onToggleBookmark={() => toggleBookmark(activeBuild.id)}
-        />
-      ) : (
-        <GalleryView
-          onSelectBuild={handleSelectBuild}
-          bookmarks={bookmarks}
-          onToggleBookmark={toggleBookmark}
-        />
-      )}
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F8F3E7] text-[#4B2D36]">
+        <AnimatePresence mode="wait" initial={false}>
+          {activeBuild ? (
+            <motion.div
+              key="builder-workspace"
+              initial={{ opacity: 0, scale: 0.992 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.994 }}
+              transition={EASE_ATELIER}
+              className="h-screen w-full overflow-hidden"
+            >
+              <BuilderWorkspace
+                meta={activeBuild}
+                initialEnvId={initialEnvId}
+                onBack={() => setActiveBuild(null)}
+                onNavigateBuild={handleNavigateBuild}
+                bookmarked={Boolean(bookmarks[activeBuild.id])}
+                onToggleBookmark={() => toggleBookmark(activeBuild.id)}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="gallery-view"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="min-h-screen w-full"
+            >
+              <GalleryView
+                onSelectBuild={handleSelectBuild}
+                bookmarks={bookmarks}
+                onToggleBookmark={toggleBookmark}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }
 

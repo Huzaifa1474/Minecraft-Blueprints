@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   BuildPhase,
   GeneratedBuild,
@@ -59,7 +60,8 @@ export const LayerGrid2D: React.FC<Props> = ({
   }, [blocks, clampedY, currentPhase]);
 
   const cellSize = Math.max(19, Math.min(32, Math.floor(350 / Math.max(width, depth))));
-  const inspected = hoveredCell || (selectedBlock && selectedBlock.y === clampedY ? selectedBlock : null);
+  const inspected =
+    hoveredCell || (selectedBlock && selectedBlock.y === clampedY ? selectedBlock : null);
   const inspectedDef = inspected ? getBlockDef(resolveBlockWithPalette(inspected, paletteId)) : null;
 
   return (
@@ -183,23 +185,34 @@ export const LayerGrid2D: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* High-Contrast Hover / Selected Block Inspector Strip */}
-      {inspected && inspectedDef && (
-        <div className="px-3.5 py-2 border-t border-[#D9CEB8] bg-[#F1E8D5] flex items-center gap-2.5 text-[11px]">
-          <BlockIsoIcon def={inspectedDef} size={20} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#4B2D36] truncate">{inspectedDef.name}</span>
-              <span className="font-mono font-mono-cad tabular-nums text-[10px] text-[#B54827] shrink-0">
-                ({inspected.x}, {inspected.y}, {inspected.z})
-              </span>
+      {/* High-Contrast Hover / Selected Block Inspector Strip with AnimatePresence */}
+      <AnimatePresence initial={false}>
+        {inspected && inspectedDef && (
+          <motion.div
+            key="layer2d-inspector-strip"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-[#D9CEB8] bg-[#F1E8D5]"
+          >
+            <div className="px-3.5 py-2 flex items-center gap-2.5 text-[11px]">
+              <BlockIsoIcon def={inspectedDef} size={20} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#4B2D36] truncate">{inspectedDef.name}</span>
+                  <span className="font-mono font-mono-cad tabular-nums text-[10px] text-[#B54827] shrink-0">
+                    ({inspected.x}, {inspected.y}, {inspected.z})
+                  </span>
+                </div>
+                <div className="text-[10px] text-[#806B6D] truncate">
+                  {getOrientationTip(inspected)}
+                </div>
+              </div>
             </div>
-            <div className="text-[10px] text-[#806B6D] truncate">
-              {getOrientationTip(inspected)}
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Drafting Sheet Legend Footer */}
       <div className="px-4 py-2.5 border-t border-[#D9CEB8] flex items-center justify-between text-[10px] font-medium text-[#806B6D] bg-[#FFF8EA]">

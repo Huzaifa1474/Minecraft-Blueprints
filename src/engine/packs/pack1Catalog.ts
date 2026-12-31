@@ -614,7 +614,8 @@ export function buildPack1Blueprints(startIndex = 409): BlueprintMeta[] {
 
   for (const spec of PACK1_SPECS) {
     const slugBase = spec.archetype.replace(/_/g, '-');
-    for (let i = 0; i < 6; i++) {
+    // Strict 1-of-1 invariant: emit only flagship variant 0 per unique archetype
+    for (let i = 0; i < 1; i++) {
       const name = spec.names[i];
       const biome = spec.biomes[i];
       const difficulty = spec.difficulties[i];

@@ -1,0 +1,58 @@
+import { useEffect, useState } from 'react';
+import { ALL_BLUEPRINTS, BlueprintMeta } from './engine';
+import { GalleryView } from './components/GalleryView';
+import { BuilderWorkspace } from './components/BuilderWorkspace';
+
+export function App() {
+  const [activeBuild, setActiveBuild] = useState<BlueprintMeta | null>(null);
+  const [bookmarks, setBookmarks] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('cb3d:bookmarks');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cb3d:bookmarks', JSON.stringify(bookmarks));
+    } catch {
+      // ignore storage errors
+    }
+  }, [bookmarks]);
+
+  const toggleBookmark = (id: string) => {
+    setBookmarks((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleNavigateBuild = (dir: -1 | 1) => {
+    if (!activeBuild) return;
+    const idx = ALL_BLUEPRINTS.findIndex((b) => b.id === activeBuild.id);
+    if (idx < 0) return;
+    const nextIdx = (idx + dir + ALL_BLUEPRINTS.length) % ALL_BLUEPRINTS.length;
+    setActiveBuild(ALL_BLUEPRINTS[nextIdx]);
+  };
+
+  if (activeBuild) {
+    return (
+      <BuilderWorkspace
+        meta={activeBuild}
+        onBack={() => setActiveBuild(null)}
+        onNavigateBuild={handleNavigateBuild}
+        bookmarked={Boolean(bookmarks[activeBuild.id])}
+        onToggleBookmark={() => toggleBookmark(activeBuild.id)}
+      />
+    );
+  }
+
+  return (
+    <GalleryView
+      onSelectBuild={setActiveBuild}
+      bookmarks={bookmarks}
+      onToggleBookmark={toggleBookmark}
+    />
+  );
+}
+
+export default App;

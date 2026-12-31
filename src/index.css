@@ -1,17 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #050506;
-  --bg-stage: #09090B;
-  --bg-surface: #0E0E12;
-  --bg-elevated: #15151A;
-  --bg-hover: #1C1C22;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.2);
-  --ink-primary: #FAFAFA;
-  --ink-secondary: #A1A1AA;
-  --ink-muted: #63636E;
-  --accent-warm: #E5A95E;
+  /* Terracotta Joinery Atelier — Design System Tokens */
+  --atelier-bg: #F8F3E7;
+  --atelier-surface: #FFF8EA;
+  --atelier-surface-2: #F1E8D5;
+  --atelier-ink: #4B2D36;
+  --atelier-muted: #806B6D;
+  --atelier-primary: #B54827;
+  --atelier-primary-hover: #9C3B1E;
+  --atelier-primary-bevel: #7E2F17;
+  --atelier-highlight: #E76B42;
+  --atelier-accent: #513817;
+  --atelier-border: #D9CEB8;
+  --atelier-moss: #2D6A4F;
+
+  /* Semantic aliases for shared studio components */
+  --bg-canvas: var(--atelier-bg);
+  --bg-stage: #111923;
+  --bg-surface: var(--atelier-surface);
+  --bg-elevated: var(--atelier-surface-2);
+  --bg-hover: #EAE0CB;
+  --border-hairline: var(--atelier-border);
+  --border-strong: rgba(75, 45, 54, 0.28);
+  --ink-primary: var(--atelier-ink);
+  --ink-secondary: var(--atelier-muted);
+  --ink-muted: #937F80;
+  --accent-warm: var(--atelier-primary);
 }
 
 * {
@@ -27,73 +42,212 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--atelier-bg);
+  color: var(--atelier-ink);
+  font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .font-display {
-  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.035em;
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.025em;
 }
 
+.font-mono,
 .font-mono-cad {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Framer atmospheric top studio beam */
-.framer-ambient {
-  background-color: #050506;
-  background-image:
-    radial-gradient(ellipse 80% 38% at 50% -4%, rgba(255, 255, 255, 0.08) 0%, rgba(229, 169, 94, 0.035) 40%, transparent 72%),
-    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.03), transparent 35%),
-    radial-gradient(circle at 82% 16%, rgba(229, 169, 94, 0.03), transparent 35%);
+.atelier-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* Staggered Framer blur-reveal entrance animations */
+/* Warm Alabaster ground with subtle sunlit terracotta wash & 24px architectural drafting grid */
+.atelier-ambient,
+.mc-overworld-ambient,
+.framer-ambient {
+  background-color: #F8F3E7;
+  background-image:
+    radial-gradient(ellipse 75% 36% at 72% -4%, rgba(231, 107, 66, 0.085) 0%, rgba(181, 72, 39, 0.025) 45%, transparent 72%),
+    radial-gradient(circle at 12% 16%, rgba(81, 56, 23, 0.045), transparent 42%),
+    linear-gradient(to right, rgba(75, 45, 54, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(75, 45, 54, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+}
+
+/* Museum Archival Hero Mat */
+.atelier-mat {
+  background-color: #FFF8EA;
+  border: 1px solid #D9CEB8;
+  border-radius: 22px;
+  box-shadow:
+    0 24px 56px -28px rgba(75, 45, 54, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Warm deep-espresso directional scrim over Hero artwork preserving sunlit right 58% */
+.atelier-hero-scrim,
+.mc-hero-scrim {
+  background: linear-gradient(
+    96deg,
+    rgba(43, 27, 30, 0.9) 0%,
+    rgba(43, 27, 30, 0.56) 44%,
+    rgba(43, 27, 30, 0.1) 76%,
+    rgba(43, 27, 30, 0.2) 100%
+  );
+}
+
+.atelier-hero-bottom-fade,
+.mc-hero-bottom-fade {
+  background: linear-gradient(
+    to top,
+    rgba(43, 27, 30, 0.68) 0%,
+    rgba(43, 27, 30, 0.22) 48%,
+    transparent 100%
+  );
+}
+
+/* Gentle cinematic Ken Burns drift for shader-lit hero plates */
+@keyframes mcHeroDrift {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.055) translate3d(-0.8%, -0.5%, 0);
+  }
+}
+
+.mc-kenburns {
+  animation: mcHeroDrift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Staggered crisp reveal entrance */
 @keyframes framerReveal {
   0% {
     opacity: 0;
-    transform: translateY(16px);
-    filter: blur(6px);
+    transform: translateY(12px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 .framer-reveal {
-  animation: framerReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: framerReveal 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .framer-delay-1 {
-  animation-delay: 80ms;
+  animation-delay: 70ms;
 }
 .framer-delay-2 {
-  animation-delay: 160ms;
+  animation-delay: 140ms;
 }
 .framer-delay-3 {
-  animation-delay: 240ms;
+  animation-delay: 210ms;
 }
 
-/* Bento & Gallery cards with cursor-tracked radial spotlight sheen */
+/* Kiln Terracotta Primary CTA with crisp joinery bottom bevel */
+.atelier-btn-terracotta {
+  background-color: #B54827;
+  color: #FFFFFF;
+  border: 1px solid #9C3B1E;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 234, 0.22),
+    0 3px 0 #7E2F17,
+    0 12px 26px -10px rgba(181, 72, 39, 0.48);
+  transition:
+    background-color 160ms ease,
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
+}
+
+.atelier-btn-terracotta:hover {
+  background-color: #9C3B1E;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 234, 0.28),
+    0 4px 0 #7E2F17,
+    0 16px 32px -10px rgba(156, 59, 30, 0.52);
+}
+
+.atelier-btn-terracotta:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 234, 0.16),
+    0 1px 0 #7E2F17;
+}
+
+/* Translucent Warm Glass Secondary CTA over dark-scrimmed Hero artwork */
+.atelier-btn-hero-glass {
+  background: rgba(43, 27, 30, 0.62);
+  color: #FFF8EA;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 248, 234, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 234, 0.16),
+    0 3px 0 rgba(27, 17, 19, 0.72);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atelier-btn-hero-glass:hover {
+  background: rgba(81, 56, 23, 0.86);
+  border-color: rgba(245, 214, 186, 0.65);
+  transform: translateY(-1px);
+}
+
+.atelier-btn-hero-glass:active {
+  transform: translateY(1px);
+}
+
+/* Warm Vellum / Cream Secondary Button on Light Alabaster Ground */
+.atelier-btn-vellum {
+  background-color: #FFF8EA;
+  color: #4B2D36;
+  border: 1px solid #D9CEB8;
+  box-shadow: 0 2px 0 rgba(75, 45, 54, 0.08);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 150ms ease;
+}
+
+.atelier-btn-vellum:hover {
+  background-color: #F1E8D5;
+  border-color: #B54827;
+  color: #B54827;
+  transform: translateY(-1px);
+}
+
+/* Warm Cream Archival Cards & Bento Panels */
+.atelier-card,
+.mc-card,
 .framer-card {
   position: relative;
-  background: linear-gradient(180deg, rgba(20, 20, 25, 0.92) 0%, rgba(11, 11, 14, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #FFF8EA;
+  border: 1px solid #D9CEB8;
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.055),
-    0 18px 38px -22px rgba(0, 0, 0, 0.9);
+    0 12px 32px -16px rgba(75, 45, 54, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition:
-    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.atelier-card::before,
+.mc-card::before,
 .framer-card::before {
   content: '';
   position: absolute;
@@ -101,103 +255,127 @@ body,
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 280ms ease;
+  transition: opacity 240ms ease;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 30%),
-    rgba(255, 255, 255, 0.075),
-    transparent 55%
+    400px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(181, 72, 39, 0.055),
+    transparent 56%
   );
   z-index: 2;
 }
 
+.atelier-card:hover,
+.mc-card:hover,
 .framer-card:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  transform: translateY(-4px);
+  border-color: rgba(181, 72, 39, 0.6);
+  transform: translateY(-3px);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 28px 54px -22px rgba(0, 0, 0, 0.95);
+    0 20px 42px -18px rgba(75, 45, 54, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
+.atelier-card:hover::before,
+.mc-card:hover::before,
 .framer-card:hover::before {
   opacity: 1;
 }
 
+.atelier-bento,
+.mc-bento,
 .framer-bento {
   position: relative;
-  background: linear-gradient(155deg, rgba(22, 22, 27, 0.95) 0%, rgba(10, 10, 13, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  background-color: #FFF8EA;
+  border: 1px solid #D9CEB8;
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 24px 48px -24px rgba(0, 0, 0, 0.95);
+    0 16px 38px -18px rgba(75, 45, 54, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
   transition:
-    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.atelier-bento:hover,
+.mc-bento:hover,
 .framer-bento:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(181, 72, 39, 0.62);
   transform: translateY(-3px);
+  box-shadow: 0 24px 48px -20px rgba(75, 45, 54, 0.24);
 }
 
+.atelier-surface,
+.mc-surface,
 .framer-surface {
-  background: rgba(12, 12, 15, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
+  background-color: #FFF8EA;
+  border: 1px solid #D9CEB8;
+  box-shadow: 0 10px 28px -16px rgba(75, 45, 54, 0.14);
 }
 
+/* Rich Warm Espresso-Slate Museum Plinth for Isometric 3D Voxel Thumbnails */
+.atelier-plinth {
+  background: linear-gradient(180deg, #201A19 0%, #161211 100%);
+  box-shadow: inset 0 0 0 1px rgba(248, 243, 231, 0.08);
+}
+
+/* Dark translucent CAD/3D HUD panel for overlays inside dark 3D viewports */
+.cad-hud-panel,
+.mc-hud-panel,
 .framer-hud {
-  background: rgba(10, 10, 13, 0.78);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(16, 24, 34, 0.88);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 20px 44px -16px rgba(0, 0, 0, 0.88);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 38px -16px rgba(0, 0, 0, 0.65);
 }
 
-/* Fine architectural dot grid for 2D blueprint slice */
+/* Warm Architectural Drafting Paper Grid for 2D Layer Blueprint */
 .blueprint-grid-bg {
-  background-color: #070709;
+  background-color: #F8F3E7;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(75, 45, 54, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(75, 45, 54, 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Subtle horizontal shimmer hairlines */
+/* Crisp Alabaster Hairline Divider */
+.atelier-divider,
+.mc-divider,
 .framer-divider {
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.12) 20%,
-    rgba(255, 255, 255, 0.12) 80%,
+    #D9CEB8 14%,
+    #D9CEB8 86%,
     transparent 100%
   );
 }
 
 button:focus-visible,
 input:focus-visible {
-  outline: 1.5px solid #FAFAFA;
+  outline: 2px solid #B54827;
   outline-offset: 2px;
 }
 
+/* Warm Alabaster Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #F1E8D5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 9999px;
+  background: rgba(75, 45, 54, 0.24);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: #B54827;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -208,44 +386,48 @@ input:focus-visible {
   scrollbar-width: none;
 }
 
-/* Minimalist Framer range scrubber */
+/* Studio Range Scrubber styled in Kiln Terracotta & Alabaster */
 input[type='range'].studio-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 5px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: #D9CEB8;
   outline: none;
 }
 
 input[type='range'].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #FAFAFA;
-  border: 2px solid #050505;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: #B54827;
+  border: 2px solid #FFF8EA;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
-  transition: transform 140ms ease;
+  box-shadow: 0 0 0 1px rgba(126, 47, 23, 0.45), 0 2px 6px rgba(75, 45, 54, 0.25);
+  transition: transform 140ms ease, background-color 140ms ease;
 }
 
 input[type='range'].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
+  transform: scale(1.16);
+  background: #9C3B1E;
 }
 
 input[type='range'].studio-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #FAFAFA;
-  border: 2px solid #050505;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: #B54827;
+  border: 2px solid #FFF8EA;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(126, 47, 23, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mc-kenburns {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

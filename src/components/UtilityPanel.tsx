@@ -122,9 +122,9 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
   }, [build.totalBlocks, dynamicMaterials]);
 
   return (
-    <aside className="flex h-full w-full flex-col bg-[#09090B] border-l border-white/[0.08]">
-      {/* Pure Monochrome Segmented Tab Rail */}
-      <div className="grid grid-cols-3 border-b border-white/[0.08] bg-[#050505] p-1.5 gap-1">
+    <aside className="flex h-full w-full flex-col bg-[#FFF8EA] border-l border-[#D9CEB8] text-[#4B2D36]">
+      {/* Warm Alabaster Segmented Tab Rail */}
+      <div className="grid grid-cols-3 border-b border-[#D9CEB8] bg-[#F8F3E7] p-1.5 gap-1">
         {(
           [
             ['materials', 'Materials', <Layers key="l" className="w-3.5 h-3.5" />],
@@ -138,10 +138,10 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-2 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#FAFAFA] text-[#050505] font-semibold'
-                  : 'text-[#71717A] hover:text-[#FAFAFA]'
+                  ? 'bg-[#513817] text-[#FFF8EA] shadow-sm'
+                  : 'text-[#806B6D] hover:text-[#4B2D36] hover:bg-[#F1E8D5]'
               }`}
             >
               {icon}
@@ -154,16 +154,16 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
       {/* === MATERIALS CALCULATOR & CHECKLIST === */}
       {tab === 'materials' && (
         <div className="flex flex-1 flex-col min-h-0">
-          <div className="p-3.5 border-b border-white/[0.07] space-y-3 bg-[#09090B]">
+          <div className="p-3.5 border-b border-[#D9CEB8] space-y-3 bg-[#FFF8EA]">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex rounded-full bg-[#050505] p-0.5 border border-white/[0.08]">
+              <div className="flex rounded-md bg-[#F8F3E7] p-0.5 border border-[#D9CEB8]">
                 <button
                   type="button"
                   onClick={() => setScope('all')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                     scope === 'all'
-                      ? 'bg-white/[0.12] text-[#FAFAFA]'
-                      : 'text-[#71717A] hover:text-[#D4D4D8]'
+                      ? 'bg-[#513817] text-[#FFF8EA]'
+                      : 'text-[#806B6D] hover:text-[#4B2D36]'
                   }`}
                 >
                   Full Build
@@ -171,10 +171,10 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setScope('step')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                     scope === 'step'
-                      ? 'bg-[#E5A95E]/20 text-[#E5A95E]'
-                      : 'text-[#71717A] hover:text-[#D4D4D8]'
+                      ? 'bg-[#B54827] text-white'
+                      : 'text-[#806B6D] hover:text-[#4B2D36]'
                   }`}
                 >
                   Step {currentPhase}
@@ -186,12 +186,12 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                   type="button"
                   onClick={handleCopyList}
                   title="Copy survival checklist"
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-white/[0.09] bg-white/[0.03] hover:border-white/25 text-[11px] text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D9CEB8] bg-[#F8F3E7] hover:border-[#B54827] text-[11px] font-semibold text-[#4B2D36] hover:text-[#B54827] transition-colors cursor-pointer"
                 >
                   {copied ? (
                     <>
-                      <ClipboardCheck className="w-3 h-3 text-[#E5A95E]" />
-                      <span className="text-[#E5A95E]">Copied</span>
+                      <ClipboardCheck className="w-3 h-3 text-[#2D6A4F]" />
+                      <span className="text-[#2D6A4F]">Copied</span>
                     </>
                   ) : (
                     <>
@@ -204,7 +204,7 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                   type="button"
                   onClick={() => onCheckAll(dynamicMaterials.map((m) => m.blockId))}
                   title="Check all gathered"
-                  className="p-1.5 rounded-full hover:bg-white/[0.07] text-[#71717A] hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 rounded-md hover:bg-[#F1E8D5] text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                 </button>
@@ -212,7 +212,7 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                   type="button"
                   onClick={onResetChecklist}
                   title="Reset checklist"
-                  className="p-1.5 rounded-full hover:bg-white/[0.07] text-[#71717A] hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 rounded-md hover:bg-[#F1E8D5] text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -222,20 +222,20 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
             {/* Gathering progress bar */}
             <div>
               <div className="flex justify-between text-[11px] mb-1.5">
-                <span className="text-[#71717A]">Gathered checklist</span>
-                <span className="font-mono-cad text-[#FAFAFA]">
+                <span className="text-[#806B6D] font-medium">Gathered checklist</span>
+                <span className="font-mono font-mono-cad tabular-nums font-semibold text-[#4B2D36]">
                   {checkedCount}/{dynamicMaterials.length} · {progressPct}%
                 </span>
               </div>
-              <div className="h-1 rounded-full bg-white/[0.08] overflow-hidden">
+              <div className="h-1.5 rounded-full bg-[#F1E8D5] border border-[#D9CEB8]/70 overflow-hidden">
                 <div
-                  className="h-full bg-[#FAFAFA] transition-all duration-300"
+                  className="h-full bg-[#B54827] transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             </div>
 
-            {/* Minimal category filters */}
+            {/* Category filter chips */}
             <div className="flex gap-1">
               {(
                 [
@@ -249,10 +249,10 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                   key={id}
                   type="button"
                   onClick={() => setGroupFilter(id)}
-                  className={`flex-1 rounded-md py-1 text-[10px] font-medium border transition-colors cursor-pointer ${
+                  className={`flex-1 rounded-md py-1 text-[10px] font-semibold border transition-colors cursor-pointer ${
                     groupFilter === id
-                      ? 'border-white/25 bg-white/[0.1] text-[#FAFAFA]'
-                      : 'border-white/[0.06] bg-transparent text-[#71717A] hover:text-[#D4D4D8]'
+                      ? 'border-[#B54827] bg-[#B54827] text-white'
+                      : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#806B6D] hover:text-[#4B2D36] hover:bg-[#F1E8D5]'
                   }`}
                 >
                   {label}
@@ -260,20 +260,20 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
               ))}
             </div>
 
-            {/* Search */}
+            {/* Search input */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#52525B]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#806B6D]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter blocks..."
-                className="w-full rounded-lg bg-[#050505] border border-white/[0.09] pl-8 pr-3 py-1.5 text-xs text-[#FAFAFA] placeholder-[#52525B] focus:outline-none focus:border-white/30"
+                className="w-full rounded-md bg-[#F8F3E7] border border-[#D9CEB8] pl-8 pr-3 py-1.5 text-xs text-[#4B2D36] placeholder-[#806B6D] focus:outline-none focus:border-[#B54827]"
               />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
+          <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5 bg-[#F8F3E7]/50">
             {filteredMaterials.map(({ blockId, count, def }) => {
               const checked = Boolean(checkedMaterials[blockId]);
               return (
@@ -281,42 +281,42 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                   key={blockId}
                   type="button"
                   onClick={() => onToggleMaterial(blockId)}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
                     checked
-                      ? 'bg-white/[0.02] border-white/[0.04] text-[#52525B]'
-                      : 'bg-[#0F0F12] border-white/[0.07] hover:bg-[#16161B] hover:border-white/15 text-[#FAFAFA]'
+                      ? 'bg-[#F1E8D5]/70 border-[#D9CEB8]/70 text-[#806B6D]'
+                      : 'bg-[#FFF8EA] border-[#D9CEB8] hover:border-[#B54827]/70 hover:bg-[#FFFDF6] text-[#4B2D36]'
                   }`}
                 >
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                       checked
-                        ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#050505]'
-                        : 'border-white/20 bg-transparent'
+                        ? 'bg-[#B54827] border-[#B54827] text-white'
+                        : 'border-[#B8AA92] bg-[#F8F3E7]'
                     }`}
                   >
                     {checked && <Check className="w-3 h-3 stroke-[3]" />}
                   </span>
 
-                  <BlockIsoIcon def={def} size={24} className={checked ? 'opacity-40' : ''} />
+                  <BlockIsoIcon def={def} size={24} className={checked ? 'opacity-45' : ''} />
 
                   <div className="min-w-0 flex-1">
                     <div
-                      className={`text-xs font-medium truncate ${
-                        checked ? 'line-through opacity-60' : ''
+                      className={`text-xs font-semibold truncate ${
+                        checked ? 'line-through text-[#806B6D]' : 'text-[#4B2D36]'
                       }`}
                     >
                       {def.name}
                     </div>
-                    <div className="text-[10px] text-[#71717A] font-mono-cad">
+                    <div className="text-[10px] text-[#806B6D] font-mono font-mono-cad tabular-nums">
                       {formatStacks(count, def.stackSize)}
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <div className="font-mono-cad text-xs font-medium text-[#FAFAFA]">
+                    <div className="font-mono font-mono-cad tabular-nums text-xs font-semibold text-[#4B2D36]">
                       {count}×
                     </div>
-                    <div className="font-mono-cad text-[10px] text-[#E5A95E]">
+                    <div className="font-mono font-mono-cad tabular-nums text-[10px] font-semibold text-[#B54827]">
                       {formatStacksCompact(count, def.stackSize)}
                     </div>
                   </div>
@@ -329,8 +329,8 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
 
       {/* === BLOCK PALETTE SWAPPER === */}
       {tab === 'palette' && (
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
-          <p className="text-xs text-[#71717A] leading-relaxed">
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#F8F3E7]/50">
+          <p className="text-xs text-[#806B6D] leading-relaxed">
             Preview this structure in different biome block palettes. All stair directions and material counts recalculate automatically.
           </p>
           {PALETTES.map((pal) => {
@@ -342,26 +342,26 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                 onClick={() => onChangePalette(pal.id)}
                 className={`w-full rounded-xl border p-3 text-left transition-all cursor-pointer ${
                   active
-                    ? 'border-[#FAFAFA] bg-white/[0.06]'
-                    : 'border-white/[0.07] bg-[#0F0F12] hover:bg-[#16161B] hover:border-white/20'
+                    ? 'border-[#B54827] bg-[#FFF8EA] shadow-[0_6px_18px_-12px_rgba(181,72,39,0.45)]'
+                    : 'border-[#D9CEB8] bg-[#FFF8EA] hover:border-[#B54827]/60 hover:bg-[#FFFDF6]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-display text-xs font-semibold text-[#FAFAFA]">
+                  <span className="font-display text-xs font-semibold text-[#4B2D36]">
                     {pal.name}
                   </span>
                   {active && (
-                    <span className="rounded-full bg-[#FAFAFA] px-2 py-0.5 text-[9.5px] font-semibold text-[#050505]">
+                    <span className="rounded-md bg-[#B54827] px-2 py-0.5 text-[9.5px] font-semibold text-white">
                       Active
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#71717A] mb-2.5">{pal.subtitle}</p>
+                <p className="text-[11px] text-[#806B6D] mb-2.5">{pal.subtitle}</p>
                 <div className="flex gap-1.5">
                   {pal.swatches.map((hex, i) => (
                     <span
                       key={i}
-                      className="h-4 flex-1 rounded border border-white/10"
+                      className="h-4 flex-1 rounded border border-[#4B2D36]/15"
                       style={{ backgroundColor: hex }}
                     />
                   ))}
@@ -374,87 +374,91 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
 
       {/* === TIME & TOOL ESTIMATOR === */}
       {tab === 'estimator' && (
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
-          <div className="framer-surface rounded-xl p-3.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#FAFAFA] mb-3">
-              <Clock className="w-3.5 h-3.5 text-[#E5A95E]" />
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 bg-[#F8F3E7]/50">
+          <div className="rounded-xl border border-[#D9CEB8] bg-[#FFF8EA] p-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#4B2D36] mb-3">
+              <Clock className="w-3.5 h-3.5 text-[#B54827]" />
               Estimated Survival Time
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-[#050505] p-2.5 border border-white/[0.07]">
-                <div className="font-mono-cad text-base font-semibold text-[#FAFAFA]">
+              <div className="rounded-lg bg-[#F8F3E7] p-2.5 border border-[#D9CEB8]">
+                <div className="font-mono font-mono-cad tabular-nums text-base font-semibold text-[#4B2D36]">
                   {estimate.gatherMins}m
                 </div>
-                <div className="text-[10px] text-[#71717A]">Gather</div>
+                <div className="text-[10px] text-[#806B6D]">Gather</div>
               </div>
-              <div className="rounded-lg bg-[#050505] p-2.5 border border-white/[0.07]">
-                <div className="font-mono-cad text-base font-semibold text-[#E5A95E]">
+              <div className="rounded-lg bg-[#F8F3E7] p-2.5 border border-[#D9CEB8]">
+                <div className="font-mono font-mono-cad tabular-nums text-base font-semibold text-[#B54827]">
                   {estimate.buildMins}m
                 </div>
-                <div className="text-[10px] text-[#71717A]">Build</div>
+                <div className="text-[10px] text-[#806B6D]">Build</div>
               </div>
-              <div className="rounded-lg bg-[#050505] p-2.5 border border-white/[0.07]">
-                <div className="font-mono-cad text-base font-semibold text-[#FAFAFA]">
+              <div className="rounded-lg bg-[#F8F3E7] p-2.5 border border-[#D9CEB8]">
+                <div className="font-mono font-mono-cad tabular-nums text-base font-semibold text-[#513817]">
                   {estimate.totalMins}m
                 </div>
-                <div className="text-[10px] text-[#71717A]">Total</div>
+                <div className="text-[10px] text-[#806B6D]">Total</div>
               </div>
             </div>
           </div>
 
-          <div className="framer-surface rounded-xl p-3.5 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#FAFAFA]">
-              <Wrench className="w-3.5 h-3.5 text-[#A1A1AA]" />
+          <div className="rounded-xl border border-[#D9CEB8] bg-[#FFF8EA] p-3.5 space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#4B2D36]">
+              <Wrench className="w-3.5 h-3.5 text-[#513817]" />
               Recommended Tools & Enchants
             </div>
-            <p className="text-xs text-[#A1A1AA] leading-relaxed">{build.meta.toolTip}</p>
+            <p className="text-xs text-[#806B6D] leading-relaxed">{build.meta.toolTip}</p>
             <div className="flex flex-wrap gap-1.5 pt-1">
               {estimate.tools.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full bg-white/[0.05] border border-white/[0.09] px-2.5 py-0.5 text-[11px] font-medium text-[#E4E4E7]"
+                  className="rounded-md bg-[#F1E8D5] border border-[#D9CEB8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B2D36]"
                 >
                   {t}
                 </span>
               ))}
-              <span className="rounded-full bg-white/[0.08] border border-white/15 px-2.5 py-0.5 text-[11px] font-medium text-[#FAFAFA]">
+              <span className="rounded-md bg-[#513817] px-2.5 py-0.5 text-[11px] font-semibold text-[#FFF8EA]">
                 Scaffolding
               </span>
             </div>
           </div>
 
-          <div className="framer-surface rounded-xl p-3.5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#FAFAFA]">
-              <Hammer className="w-3.5 h-3.5 text-[#A1A1AA]" />
+          <div className="rounded-xl border border-[#D9CEB8] bg-[#FFF8EA] p-3.5 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#4B2D36]">
+              <Hammer className="w-3.5 h-3.5 text-[#513817]" />
               Site Preparation
             </div>
-            <p className="text-xs text-[#A1A1AA] leading-relaxed">{build.meta.placementTip}</p>
+            <p className="text-xs text-[#806B6D] leading-relaxed">{build.meta.placementTip}</p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#050505] p-3.5 space-y-1.5 text-xs">
-            <div className="flex items-center gap-1.5 text-[#FAFAFA] font-semibold mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#E5A95E]" />
+          <div className="rounded-xl border border-[#D9CEB8] bg-[#F1E8D5] p-3.5 space-y-1.5 text-xs">
+            <div className="flex items-center gap-1.5 text-[#4B2D36] font-semibold mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#B54827]" />
               Blueprint Telemetry
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717A]">Dimensions</span>
-              <span className="font-mono-cad text-[#FAFAFA]">
+              <span className="text-[#806B6D]">Dimensions</span>
+              <span className="font-mono font-mono-cad tabular-nums font-semibold text-[#4B2D36]">
                 {build.width}×{build.height}×{build.depth}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717A]">Total Blocks</span>
-              <span className="font-mono-cad text-[#FAFAFA]">
+              <span className="text-[#806B6D]">Total Blocks</span>
+              <span className="font-mono font-mono-cad tabular-nums font-semibold text-[#4B2D36]">
                 {build.totalBlocks.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717A]">Distinct Blocks</span>
-              <span className="font-mono-cad text-[#FAFAFA]">{dynamicMaterials.length}</span>
+              <span className="text-[#806B6D]">Distinct Blocks</span>
+              <span className="font-mono font-mono-cad tabular-nums font-semibold text-[#4B2D36]">
+                {dynamicMaterials.length}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717A]">Matrix Hash</span>
-              <span className="font-mono-cad text-[#E5A95E]">#{build.signature}</span>
+              <span className="text-[#806B6D]">Matrix Hash</span>
+              <span className="font-mono font-mono-cad tabular-nums font-semibold text-[#B54827]">
+                #{build.signature}
+              </span>
             </div>
           </div>
         </div>

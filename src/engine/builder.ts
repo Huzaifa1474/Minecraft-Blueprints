@@ -877,6 +877,437 @@ export class VoxelBuilder {
   }
 
   /**
+   * Opt-in r/DetailCraft textured hollow wall box with 1-block proud corner pillars,
+   * optional vertical gradient bands, and deterministic 18-25% organic surface variation.
+   */
+  texturedWallBox(
+    x1: number,
+    y1: number,
+    z1: number,
+    x2: number,
+    y2: number,
+    z2: number,
+    primaryBlock: string,
+    altBlocks: string[],
+    pillarBlock: string,
+    rng: RNG,
+    opts: {
+      phase?: BuildPhase;
+      role?: SemanticRole;
+      recessed?: boolean;
+      gradientBase?: string[];
+    } = {},
+  ) {
+    const minX = Math.min(x1, x2);
+    const maxX = Math.max(x1, x2);
+    const minY = Math.min(y1, y2);
+    const maxY = Math.max(y1, y2);
+    const minZ = Math.min(z1, z2);
+    const maxZ = Math.max(z1, z2);
+    const phase = opts.phase ?? 3;
+    const role = opts.role ?? 'wall';
+    const wallMinX = opts.recessed && maxX - minX >= 4 ? minX + 1 : minX;
+    const wallMaxX = opts.recessed && maxX - minX >= 4 ? maxX - 1 : maxX;
+    const wallMinZ = opts.recessed && maxZ - minZ >= 4 ? minZ + 1 : minZ;
+    const wallMaxZ = opts.recessed && maxZ - minZ >= 4 ? maxZ - 1 : maxZ;
+
+    for (let y = minY; y <= maxY; y++) {
+      const yFrac = maxY > minY ? (y - minY) / (maxY - minY) : 0;
+      for (let x = wallMinX; x <= wallMaxX; x++) {
+        for (let z = wallMinZ; z <= wallMaxZ; z++) {
+          if (x !== wallMinX && x !== wallMaxX && z !== wallMinZ && z !== wallMaxZ) continue;
+          let mat = primaryBlock;
+          if (opts.gradientBase && opts.gradientBase.length > 0 && yFrac < 0.38) {
+            mat = rng.chance(0.72) ? rng.pick(opts.gradientBase) : primaryBlock;
+          } else if (altBlocks.length > 0 && rng.chance(0.22)) {
+            mat = rng.pick(altBlocks);
+          }
+          this.set(x, y, z, mat, { phase, role, exteriorWall: true });
+        }
+      }
+    }
+
+    // Proud structural outer corner columns + tie beams
+    this.pillars(minX, minY, minZ, maxX, maxY, maxZ, pillarBlock, { phase, role: 'pillar' });
+    if (opts.recessed && maxX - minX >= 4 && maxZ - minZ >= 4) {
+      for (let x = minX; x <= maxX; x++) {
+        this.set(x, maxY, minZ, pillarBlock, { phase, axis: 'x', role: 'pillar' });
+        this.set(x, maxY, maxZ, pillarBlock, { phase, axis: 'x', role: 'pillar' });
+      }
+      for (let z = minZ; z <= maxZ; z++) {
+        this.set(minX, maxY, z, pillarBlock, { phase, axis: 'z', role: 'pillar' });
+        this.set(maxX, maxY, z, pillarBlock, { phase, axis: 'z', role: 'pillar' });
+      }
+    }
+  }
+
+  /**
+   * Opt-in r/DetailCraft recessed window bay with upside-down stair/slab sill,
+   * flanking vertical trapdoor shutters, and optional floral planter box.
+   */
+  recessedWindow(
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    axis: 'x' | 'z',
+    facing: BlockFacing,
+    opts: {
+      glassBlock?: string;
+      sillBlock?: string;
+      shutterBlock?: string;
+      flowerBlock?: string;
+      withShutters?: boolean;
+      withPlanter?: boolean;
+    } = {},
+  ) {
+    const outX = facing === 'east' ? 1 : facing === 'west' ? -1 : 0;
+    const outZ = facing === 'south' ? 1 : facing === 'north' ? -1 : 0;
+    const glassBlock = opts.glassBlock || this.style.glass;
+    const sillBlock = opts.sillBlock || this.style.roofTrimStair || this.style.roofStair;
+    const shutterBlock = opts.shutterBlock || 'trapdoor';
+    const withShutters = opts.withShutters ?? true;
+    const withPlanter = opts.withPlanter ?? true;
+
+    for (let i = 0; i < width; i++) {
+      for (let j = 0; j < height; j++) {
+        const wx = axis === 'x' ? x + i : x;
+        const wz = axis === 'z' ? z + i : z;
+        this.set(wx, y + j, wz, glassBlock, {
+          phase: 3,
+          role: 'glass',
+          facing,
+          exteriorWall: true,
+        });
+      }
+      // Upside-down stair or slab sill jutting out beneath window
+      const sx = (axis === 'x' ? x + i : x) + outX;
+      const sz = (axis === 'z' ? z + i : z) + outZ;
+      this.set(sx, y - 1, sz, sillBlock, {
+        phase: 5,
+        role: 'roofTrim',
+        facing: facing === 'south' ? 'north' : facing === 'north' ? 'south' : facing === 'east' ? 'west' : 'east',
+        half: 'top',
+        tip: 'Upside-down stair window sill',
+      });
+      if (withPlanter && i === Math.floor(width / 2)) {
+        this.setIfEmpty(sx, y, sz, opts.flowerBlock || 'flower_red', {
+          phase: 5,
+          tip: 'Window-box bloom on sill',
+        });
+      }
+    }
+
+    // Flanking vertical trapdoor shutters
+    if (withShutters) {
+      for (let j = 0; j < height; j++) {
+        const leftX = (axis === 'x' ? x - 1 : x) + outX;
+        const leftZ = (axis === 'z' ? z - 1 : z) + outZ;
+        const rightX = (axis === 'x' ? x + width : x) + outX;
+        const rightZ = (axis === 'z' ? z + width : z) + outZ;
+        this.setIfEmpty(leftX, y + j, leftZ, shutterBlock, {
+          phase: 5,
+          facing,
+          half: 'top',
+          tip: 'Vertical window shutter',
+        });
+        this.setIfEmpty(rightX, y + j, rightZ, shutterBlock, {
+          phase: 5,
+          facing,
+          half: 'top',
+          tip: 'Vertical window shutter',
+        });
+      }
+    }
+  }
+
+  /**
+   * Opt-in Dutch / Amsterdam / Bruges crow-stepped front gable parapet
+   * backed by a pitched stair roof and optional attic hoist beam.
+   */
+  steppedGableRoof(
+    x1: number,
+    yEave: number,
+    z1: number,
+    x2: number,
+    z2: number,
+    ridgeAxis: 'x' | 'z' = 'z',
+    parapetBlock?: string,
+    trimSlab?: string,
+    withHoistBeam = true,
+  ) {
+    this.phase(4);
+    const minX = Math.min(x1, x2);
+    const maxX = Math.max(x1, x2);
+    const minZ = Math.min(z1, z2);
+    const maxZ = Math.max(z1, z2);
+    const pBlock = parapetBlock || this.style.wall;
+    const capSlab = trimSlab || this.style.roofTrimSlab || 'quartz_slab';
+
+    // Core pitched roof recessed inside the parapet walls
+    this.gabledRoof(minX, yEave, minZ, maxX, maxZ, ridgeAxis, 0, false);
+
+    // Crow-stepped front & rear gable parapets
+    const span = ridgeAxis === 'z' ? maxX - minX : maxZ - minZ;
+    const half = Math.floor(span / 2);
+    const ends = ridgeAxis === 'z' ? [minZ, maxZ] : [minX, maxX];
+
+    for (const endCoord of ends) {
+      for (let step = 0; step <= half; step++) {
+        const yStep = yEave + step;
+        const a = (ridgeAxis === 'z' ? minX : minZ) + step;
+        const b = (ridgeAxis === 'z' ? maxX : maxZ) - step;
+        for (let t = a; t <= b; t++) {
+          const gx = ridgeAxis === 'z' ? t : endCoord;
+          const gz = ridgeAxis === 'z' ? endCoord : t;
+          this.set(gx, yStep, gz, pBlock, { phase: 4, role: 'wall', exteriorWall: true });
+          // Raise stepped crow-merlon edges by +1 block with crisp stone cap
+          if (t === a || t === b || step === half) {
+            this.set(gx, yStep + 1, gz, pBlock, { phase: 4, role: 'roofTrim', exteriorWall: true });
+            this.set(gx, yStep + 2, gz, capSlab, { phase: 4, role: 'roofTrim', half: 'bottom', tip: 'Stepped gable coping cap' });
+          }
+        }
+      }
+    }
+
+    // Authentic Amsterdam attic hoist beam & chain hook projecting from front gable peak
+    if (withHoistBeam) {
+      const mid = Math.floor(((ridgeAxis === 'z' ? minX + maxX : minZ + maxZ)) / 2);
+      const peakY = yEave + half + 1;
+      if (ridgeAxis === 'z') {
+        this.set(mid, peakY, maxZ + 1, this.style.fence, { phase: 5, role: 'fence', tip: 'Attic hoist beam' });
+        this.set(mid, peakY - 1, maxZ + 1, 'chain', { phase: 5, tip: 'Hoist pulley hook' });
+      } else {
+        this.set(maxX + 1, peakY, mid, this.style.fence, { phase: 5, role: 'fence', tip: 'Attic hoist beam' });
+        this.set(maxX + 1, peakY - 1, mid, 'chain', { phase: 5, tip: 'Hoist pulley hook' });
+      }
+    }
+  }
+
+  /**
+   * Opt-in parabolic stone-arch bridge spanning between x1 and x2 at deck level yDeck.
+   * Supports open pedestrian bridges or inhabited covered gallery bridges (Ponte Vecchio / Watari-Roka).
+   */
+  archBridge(
+    x1: number,
+    x2: number,
+    yDeck: number,
+    zCenter: number,
+    halfWidth: number,
+    archDrop: number,
+    opts: {
+      stoneMat?: string;
+      deckMat?: string;
+      wallMat?: string;
+      covered?: boolean;
+      roofStyle?: 'gabled' | 'pagoda' | 'flat';
+      withLanterns?: boolean;
+    } = {},
+  ) {
+    const minX = Math.min(x1, x2);
+    const maxX = Math.max(x1, x2);
+    const span = Math.max(2, maxX - minX);
+    const midX = (minX + maxX) / 2;
+    const stoneMat = opts.stoneMat || this.style.foundation;
+    const deckMat = opts.deckMat || this.style.floor;
+    const wallMat = opts.wallMat || this.style.wallAlt;
+    const covered = opts.covered ?? false;
+    const withLanterns = opts.withLanterns ?? true;
+
+    for (let x = minX; x <= maxX; x++) {
+      const u = (x - midX) / (span / 2); // -1..1
+      const archCurve = Math.round((1 - u * u) * archDrop);
+      const yArchBottom = yDeck - archDrop + archCurve;
+
+      // Phase 1: Stone arch ribs & spandrel masonry supporting deck
+      for (let z = zCenter - halfWidth; z <= zCenter + halfWidth; z++) {
+        for (let y = yArchBottom; y < yDeck; y++) {
+          const isOuter = z === zCenter - halfWidth || z === zCenter + halfWidth || y === yArchBottom;
+          if (isOuter) {
+            this.set(x, y, z, stoneMat, { phase: 1, role: 'foundation', exteriorWall: true });
+          }
+        }
+        // Phase 2: Bridge deck floor
+        this.set(x, yDeck, z, deckMat, { phase: 2, role: 'floor' });
+      }
+
+      if (!covered) {
+        // Open railings & periodic lantern posts
+        this.set(x, yDeck + 1, zCenter - halfWidth, this.style.fence, { phase: 5, role: 'fence' });
+        this.set(x, yDeck + 1, zCenter + halfWidth, this.style.fence, { phase: 5, role: 'fence' });
+        if (withLanterns && (x === minX + 1 || x === maxX - 1 || x === Math.round(midX))) {
+          this.set(x, yDeck + 2, zCenter - halfWidth, this.style.fence, { phase: 5, role: 'fence' });
+          this.set(x, yDeck + 3, zCenter - halfWidth, this.style.light, { phase: 5, role: 'light', half: 'bottom' });
+          this.set(x, yDeck + 2, zCenter + halfWidth, this.style.fence, { phase: 5, role: 'fence' });
+          this.set(x, yDeck + 3, zCenter + halfWidth, this.style.light, { phase: 5, role: 'light', half: 'bottom' });
+        }
+      }
+    }
+
+    if (covered) {
+      // Phase 3: Enclosed bridge house gallery walls with panoramic recessed windows
+      this.phase(3);
+      for (let x = minX; x <= maxX; x++) {
+        const isPost = x === minX || x === maxX || (x - minX) % 3 === 0;
+        for (const zSide of [zCenter - halfWidth, zCenter + halfWidth]) {
+          for (let y = yDeck + 1; y <= yDeck + 3; y++) {
+            if (isPost) {
+              this.set(x, y, zSide, this.style.pillar, { axis: 'y', role: 'pillar', exteriorWall: true });
+            } else if (y === yDeck + 2) {
+              this.set(x, y, zSide, this.style.glass, { role: 'glass', exteriorWall: true });
+            } else {
+              this.set(x, y, zSide, wallMat, { role: 'wallAlt', exteriorWall: true });
+            }
+          }
+        }
+        // Clear walkable interior corridor
+        this.clear(x, yDeck + 1, zCenter - halfWidth + 1, x, yDeck + 3, zCenter + halfWidth - 1);
+      }
+
+      // Phase 4: Bridge house roof
+      if (opts.roofStyle === 'pagoda') {
+        this.pagodaRoof(minX, yDeck + 4, zCenter - halfWidth, maxX, zCenter + halfWidth, 1);
+      } else if (opts.roofStyle === 'flat') {
+        this.flatModernRoof(minX, yDeck + 4, zCenter - halfWidth, maxX, zCenter + halfWidth, 0, false);
+      } else {
+        this.gabledRoof(minX, yDeck + 4, zCenter - halfWidth, maxX, zCenter + halfWidth, 'x', 0, false);
+      }
+
+      // Phase 5: Dangling lanterns beneath the arch & inside gallery
+      if (withLanterns) {
+        const mx = Math.round(midX);
+        this.set(mx, yDeck + 3, zCenter, this.style.light, { phase: 5, role: 'light', half: 'top' });
+        this.set(mx, yDeck - 1, zCenter - halfWidth, 'chain', { phase: 5 });
+        this.set(mx, yDeck - 2, zCenter - halfWidth, this.style.light, { phase: 5, role: 'light', half: 'top' });
+        this.set(mx, yDeck - 1, zCenter + halfWidth, 'chain', { phase: 5 });
+        this.set(mx, yDeck - 2, zCenter + halfWidth, this.style.light, { phase: 5, role: 'light', half: 'top' });
+      }
+    }
+  }
+
+  /**
+   * Opt-in catenary suspension rope bridge connecting two elevated canopy platforms.
+   */
+  suspensionBridge(
+    x1: number,
+    y1: number,
+    z1: number,
+    x2: number,
+    y2: number,
+    z2: number,
+    opts: {
+      deckSlab?: string;
+      postMat?: string;
+      sag?: number;
+      width?: number;
+    } = {},
+  ) {
+    const deckSlab = opts.deckSlab || this.style.trimSlab || 'spruce_slab';
+    const postMat = opts.postMat || this.style.fence;
+    const sag = opts.sag ?? 1.6;
+    const width = opts.width ?? 2;
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const steps = Math.max(Math.abs(dx), Math.abs(dz), 1);
+    const perpX = Math.abs(dx) >= Math.abs(dz) ? 0 : 1;
+    const perpZ = Math.abs(dx) >= Math.abs(dz) ? 1 : 0;
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const bx = Math.round(x1 + dx * t);
+      const bz = Math.round(z1 + dz * t);
+      const catenary = Math.sin(t * Math.PI) * sag;
+      const by = Math.round(y1 + (y2 - y1) * t - catenary);
+
+      for (let wOff = 0; wOff < width; wOff++) {
+        this.set(bx + perpX * wOff, by, bz + perpZ * wOff, deckSlab, {
+          phase: 2,
+          role: 'floor',
+          half: i % 2 === 0 ? 'bottom' : 'top',
+          tip: 'Catenary suspension bridge plank',
+        });
+      }
+      // Side rope railings + hanging chain anchor posts at endpoints & midpoint
+      const railA_X = bx - perpX;
+      const railA_Z = bz - perpZ;
+      const railB_X = bx + perpX * width;
+      const railB_Z = bz + perpZ * width;
+      this.set(railA_X, by + 1, railA_Z, postMat, { phase: 5, role: 'fence' });
+      this.set(railB_X, by + 1, railB_Z, postMat, { phase: 5, role: 'fence' });
+      if (i === 0 || i === steps || i === Math.floor(steps / 2)) {
+        this.set(railA_X, by + 2, railA_Z, 'chain', { phase: 5 });
+        this.set(railB_X, by + 2, railB_Z, 'chain', { phase: 5 });
+        if (i === Math.floor(steps / 2)) {
+          this.set(railA_X, by + 3, railA_Z, this.style.light, { phase: 5, role: 'light', half: 'bottom' });
+          this.set(railB_X, by + 3, railB_Z, this.style.light, { phase: 5, role: 'light', half: 'bottom' });
+        }
+      }
+    }
+  }
+
+  /**
+   * Opt-in covered courtyard cloister breezeway linking adjacent connected wings
+   * around an open inner courtyard.
+   */
+  cloisterWalkway(
+    x1: number,
+    z1: number,
+    x2: number,
+    z2: number,
+    yFloor: number,
+    opts: {
+      floorMat?: string;
+      postMat?: string;
+      roofSlab?: string;
+      openSides?: ('north' | 'south' | 'east' | 'west')[];
+    } = {},
+  ) {
+    const minX = Math.min(x1, x2);
+    const maxX = Math.max(x1, x2);
+    const minZ = Math.min(z1, z2);
+    const maxZ = Math.max(z1, z2);
+    const floorMat = opts.floorMat || this.style.path;
+    const postMat = opts.postMat || this.style.fence;
+    const roofSlab = opts.roofSlab || this.style.roofSlab;
+
+    for (let x = minX; x <= maxX; x++) {
+      for (let z = minZ; z <= maxZ; z++) {
+        const onPerim = x === minX || x === maxX || z === minZ || z === maxZ;
+        const inWalk =
+          x <= minX + 1 || x >= maxX - 1 || z <= minZ + 1 || z >= maxZ - 1;
+        if (!inWalk) continue;
+
+        this.setIfEmpty(x, yFloor, z, floorMat, { phase: 2, role: 'path' });
+        // Low sheltered arcade roof slab
+        this.setIfEmpty(x, yFloor + 4, z, roofSlab, {
+          phase: 4,
+          role: 'roof',
+          half: 'bottom',
+          tip: 'Covered cloister arcade eave',
+        });
+
+        // Inner courtyard rhythm posts & hanging lanterns every 3 blocks
+        const onInnerRing =
+          (x === minX + 1 || x === maxX - 1) && z >= minZ + 1 && z <= maxZ - 1 ||
+          (z === minZ + 1 || z === maxZ - 1) && x >= minX + 1 && x <= maxX - 1;
+        if (onInnerRing && !onPerim && (x + z) % 3 === 0) {
+          this.setIfEmpty(x, yFloor + 1, z, postMat, { phase: 5, role: 'fence' });
+          this.setIfEmpty(x, yFloor + 2, z, postMat, { phase: 5, role: 'fence' });
+          this.setIfEmpty(x, yFloor + 3, z, postMat, { phase: 5, role: 'fence' });
+          if ((x + z) % 6 === 0) {
+            this.setIfEmpty(x, yFloor + 3, z === minZ + 1 ? z + 1 : z === maxZ - 1 ? z - 1 : z, this.style.light, {
+              phase: 5,
+              role: 'light',
+              half: 'top',
+            });
+          }
+        }
+      }
+    }
+  }
+
+  /**
    * Normalizes coordinates to start at (0, 0, 0) and compiles full build metadata & steps.
    */
   finalize(meta: BlueprintMeta): GeneratedBuild {

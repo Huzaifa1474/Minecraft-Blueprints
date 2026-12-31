@@ -41,25 +41,25 @@ export function App() {
     setActiveBuild(ALL_BLUEPRINTS[nextIdx]);
   };
 
-  if (activeBuild) {
-    return (
-      <BuilderWorkspace
-        meta={activeBuild}
-        initialEnvId={initialEnvId}
-        onBack={() => setActiveBuild(null)}
-        onNavigateBuild={handleNavigateBuild}
-        bookmarked={Boolean(bookmarks[activeBuild.id])}
-        onToggleBookmark={() => toggleBookmark(activeBuild.id)}
-      />
-    );
-  }
-
   return (
-    <GalleryView
-      onSelectBuild={handleSelectBuild}
-      bookmarks={bookmarks}
-      onToggleBookmark={toggleBookmark}
-    />
+    <div className="min-h-screen bg-[#F8F3E7] text-[#4B2D36]">
+      {activeBuild ? (
+        <BuilderWorkspace
+          meta={activeBuild}
+          initialEnvId={initialEnvId}
+          onBack={() => setActiveBuild(null)}
+          onNavigateBuild={handleNavigateBuild}
+          bookmarked={Boolean(bookmarks[activeBuild.id])}
+          onToggleBookmark={() => toggleBookmark(activeBuild.id)}
+        />
+      ) : (
+        <GalleryView
+          onSelectBuild={handleSelectBuild}
+          bookmarks={bookmarks}
+          onToggleBookmark={toggleBookmark}
+        />
+      )}
+    </div>
   );
 }
 

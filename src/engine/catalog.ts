@@ -1,8 +1,10 @@
 import { BlueprintMeta, CategoryInfo, Difficulty, BuildSize, BiomeType, CategoryId } from './types';
 import { buildExpansionBlueprints } from './expansionCatalog';
+import { buildCuratedBlueprints } from './curatedCatalog';
 
 const BASE_CATEGORIES: Omit<CategoryInfo, 'count'>[] = [
   { id: 'all', label: 'All Blueprints', shortLabel: 'All', description: 'Full architectural archive', accent: '#E5A95E' },
+  { id: 'contiguous', label: 'Contiguous & Connected', shortLabel: 'Contiguous', description: 'Linked canal rows, bridges & compounds', accent: '#34B368', icon: 'Building2' },
   { id: 'modern', label: '2-Color Mansions & Villas', shortLabel: 'Mansions', description: 'Two-tone 2-floor estates', accent: '#E5A95E' },
   { id: 'underground', label: 'Cave Houses & Bunkers', shortLabel: 'Cave Houses', description: 'Mountain arch & cliff homes', accent: '#E5A95E' },
   { id: 'cottages', label: 'Fantasy, Treehouses & Isles', shortLabel: 'Fantasy', description: 'Treehouses, sky isles & domes', accent: '#E5A95E' },
@@ -254,6 +256,7 @@ export const ALL_BLUEPRINTS: BlueprintMeta[] = [
   ...expand('farms', FARM_ENTRIES, 121),
   ...expand('decor', DECOR_ENTRIES, 136),
   ...buildExpansionBlueprints(151),
+  ...buildCuratedBlueprints(361),
 ];
 
 export const CATEGORIES: CategoryInfo[] = BASE_CATEGORIES.map((cat) => ({
@@ -266,6 +269,21 @@ export const CATEGORIES: CategoryInfo[] = BASE_CATEGORIES.map((cat) => ({
 
 export const FILTER_STYLES = [
   'All',
+  'Canal Row',
+  'Terraced Row',
+  'Bridge Villas',
+  'Courtyard Compound',
+  'Canopy Village',
+  'Japanese Compound',
+  'Skybridge Duplex',
+  'Survival Cloister',
+  'Survival Mansion',
+  'Cantilever Villa',
+  'Botanical Manor',
+  'Nordic A-Frame',
+  'Shogun Villa',
+  'Cliff Villa',
+  'Copper Manor',
   '2-Color Mansion',
   'Cave House',
   'Waterfall Cave',

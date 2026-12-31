@@ -61,11 +61,11 @@ const campfireLogGeo = new THREE.BoxGeometry(0.92, 0.22, 0.22);
 const campfireEmberGeo = new THREE.BoxGeometry(0.46, 0.34, 0.46);
 const edgeBoxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03, 1.03, 1.03));
 
-const highlightMat = new THREE.LineBasicMaterial({ color: 0xe5a95e, transparent: true, opacity: 0.95 });
-const selectMat = new THREE.LineBasicMaterial({ color: 0xfafafa, transparent: true, opacity: 1 });
-const ghostEdgeMat = new THREE.LineBasicMaterial({ color: 0xa1a1aa, transparent: true, opacity: 0.3 });
+const highlightMat = new THREE.LineBasicMaterial({ color: 0xe76b42, transparent: true, opacity: 0.95 });
+const selectMat = new THREE.LineBasicMaterial({ color: 0xf8f3e7, transparent: true, opacity: 1 });
+const ghostEdgeMat = new THREE.LineBasicMaterial({ color: 0x7fa6c9, transparent: true, opacity: 0.36 });
 const ghostFillMat = new THREE.MeshStandardMaterial({
-  color: 0xd4d4d8,
+  color: 0x93c5fd,
   transparent: true,
   opacity: 0.09,
   depthWrite: false,
@@ -151,22 +151,22 @@ function makeCardinalSprite(label: string, sub: string, accent: string): THREE.S
   canvas.width = 128;
   canvas.height = 64;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = 'rgba(9, 9, 11, 0.88)';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.fillStyle = 'rgba(16, 24, 34, 0.92)';
+  ctx.strokeStyle = 'rgba(248, 243, 231, 0.24)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(8, 8, 112, 48, 24);
+  ctx.roundRect(8, 8, 112, 48, 14);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = accent;
-  ctx.font = '600 22px "Space Grotesk", sans-serif';
+  ctx.font = '700 22px "Manrope", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, 44, 33);
 
-  ctx.fillStyle = '#71717A';
-  ctx.font = '500 15px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#9FB4CC';
+  ctx.font = '500 15px "IBM Plex Mono", monospace';
   ctx.fillText(sub, 86, 33);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -219,8 +219,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     if (!el) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#070709');
-    scene.fog = new THREE.Fog('#070709', 48, 108);
+    scene.background = new THREE.Color('#111923');
+    scene.fog = new THREE.Fog('#111923', 52, 118);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(42, el.clientWidth / Math.max(1, el.clientHeight), 0.2, 200);
@@ -241,22 +241,22 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.minDistance = 4;
-    controls.maxDistance = 64;
+    controls.maxDistance = 88;
     controls.maxPolarAngle = Math.PI * 0.495;
     controls.autoRotateSpeed = 1.25;
     controlsRef.current = controls;
 
-    // Crisp studio lighting rig
-    const hemi = new THREE.HemisphereLight('#E0F2FE', '#1E293B', 0.92);
+    // Crisp CAD Blueprint studio lighting rig
+    const hemi = new THREE.HemisphereLight('#E6F0FA', '#1C2836', 0.96);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#FFFBEB', 1.85);
+    const sun = new THREE.DirectionalLight('#FFF7E8', 1.95);
     sun.position.set(22, 34, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 90;
-    const d = 26;
+    sun.shadow.camera.far = 110;
+    const d = 36;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
@@ -265,28 +265,28 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     scene.add(sun);
     sunLightRef.current = sun;
 
-    const rim = new THREE.DirectionalLight('#60A5FA', 0.55);
+    const rim = new THREE.DirectionalLight('#F2B355', 0.45);
     rim.position.set(-20, 14, -18);
     scene.add(rim);
 
-    // Architectural build-plate grid group + minimalist monochrome N/S/E/W markers
+    // Architectural Dark CAD Blueprint build-plate grid + N/S/E/W markers
     const gridGroup = new THREE.Group();
-    const grid = new THREE.GridHelper(40, 40, '#27272A', '#141417');
+    const grid = new THREE.GridHelper(48, 48, '#27415C', '#1D3045');
     grid.position.y = -0.51;
     gridGroup.add(grid);
 
-    const nSprite = makeCardinalSprite('N', '-Z', '#E5A95E');
-    nSprite.position.set(0, 1.4, -22);
-    const sSprite = makeCardinalSprite('S', '+Z', '#FAFAFA');
-    sSprite.position.set(0, 1.4, 22);
-    const eSprite = makeCardinalSprite('E', '+X', '#D4D4D8');
-    eSprite.position.set(22, 1.4, 0);
-    const wSprite = makeCardinalSprite('W', '-X', '#D4D4D8');
-    wSprite.position.set(-22, 1.4, 0);
+    const nSprite = makeCardinalSprite('N', '-Z', '#E76B42');
+    nSprite.position.set(0, 1.4, -26);
+    const sSprite = makeCardinalSprite('S', '+Z', '#F8F3E7');
+    sSprite.position.set(0, 1.4, 26);
+    const eSprite = makeCardinalSprite('E', '+X', '#C5D6E8');
+    eSprite.position.set(26, 1.4, 0);
+    const wSprite = makeCardinalSprite('W', '-X', '#C5D6E8');
+    wSprite.position.set(-26, 1.4, 0);
     gridGroup.add(nSprite, sSprite, eSprite, wSprite);
 
     const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(60, 60),
+      new THREE.PlaneGeometry(80, 80),
       new THREE.ShadowMaterial({ opacity: 0.28 }),
     );
     shadowPlane.rotation.x = -Math.PI / 2;
@@ -422,14 +422,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const preset = environmentId !== 'none' ? getEnvironmentPreset(environmentId) : undefined;
     if (!preset) {
-      scene.background = new THREE.Color('#070709');
-      scene.fog = new THREE.Fog('#070709', 48, 108);
-      if (sun) sun.color.set('#FFFBEB');
+      scene.background = new THREE.Color('#111923');
+      scene.fog = new THREE.Fog('#111923', 52, 118);
+      if (sun) sun.color.set('#FFF7E8');
       return;
     }
 
-    scene.background = new THREE.Color(preset.skyColor);
-    scene.fog = new THREE.Fog(preset.fogColor, 42, 98);
+    const cadEnvBg = new THREE.Color(preset.skyColor).lerp(new THREE.Color('#111923'), 0.48);
+    scene.background = cadEnvBg;
+    scene.fog = new THREE.Fog(cadEnvBg, 46, 112);
     if (sun) sun.color.set(preset.sunColor);
 
     const voxels = generateEnvironmentVoxels(preset, build.width, build.depth, build.meta.seed);

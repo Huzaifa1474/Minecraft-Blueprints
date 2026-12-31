@@ -1,4 +1,5 @@
 export type CategoryId =
+  | 'contiguous'
   | 'starter'
   | 'cottages'
   | 'modern'
@@ -192,6 +193,7 @@ export interface CategoryInfo {
   count: number;
   description: string;
   accent: string;
+  icon?: string;
 }
 
 export const PHASE_META: Record<BuildPhase, { title: string; short: string; description: string }> = {

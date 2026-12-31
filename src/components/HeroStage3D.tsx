@@ -90,8 +90,8 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ meta, envOverrideId })
     if (!el) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#08080B');
-    scene.fog = new THREE.Fog('#08080B', 42, 92);
+    scene.background = new THREE.Color('#151922');
+    scene.fog = new THREE.Fog('#151922', 44, 98);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -123,17 +123,17 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ meta, envOverrideId })
     controls.maxPolarAngle = Math.PI * 0.46;
     controlsRef.current = controls;
 
-    // Dramatic museum studio 3-point lighting
-    const hemi = new THREE.HemisphereLight('#F8FAFC', '#18181B', 0.92);
+    // Warm Atelier museum studio 3-point lighting
+    const hemi = new THREE.HemisphereLight('#F8F3E7', '#1C222D', 0.96);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#FFF7ED', 2.05);
+    const sun = new THREE.DirectionalLight('#FFF7E8', 2.1);
     sun.position.set(24, 36, 20);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 4;
-    sun.shadow.camera.far = 96;
-    const d = 28;
+    sun.shadow.camera.far = 104;
+    const d = 34;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
@@ -142,7 +142,7 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ meta, envOverrideId })
     scene.add(sun);
     sunRef.current = sun;
 
-    const rim = new THREE.DirectionalLight('#E5A95E', 0.48);
+    const rim = new THREE.DirectionalLight('#E76B42', 0.45);
     rim.position.set(-22, 14, -20);
     scene.add(rim);
 
@@ -192,9 +192,14 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ meta, envOverrideId })
     const preset = getEnvironmentPreset(envId);
 
     if (preset) {
-      scene.background = new THREE.Color(preset.skyColor);
-      scene.fog = new THREE.Fog(preset.fogColor, 40, 96);
+      // Keep deep slate readability inside the warm Atelier hero mat
+      const bg = new THREE.Color(preset.skyColor).lerp(new THREE.Color('#151922'), 0.45);
+      scene.background = bg;
+      scene.fog = new THREE.Fog(bg, 44, 102);
       if (sun) sun.color.set(preset.sunColor);
+    } else {
+      scene.background = new THREE.Color('#151922');
+      scene.fog = new THREE.Fog('#151922', 44, 102);
     }
 
     // Batch both house blocks and surrounding world voxels by blockId into InstancedMesh!

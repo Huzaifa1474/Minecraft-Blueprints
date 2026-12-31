@@ -7,6 +7,7 @@ import { generateUnderground } from './generators/underground';
 import { generateFarm } from './generators/farms';
 import { generateDecor } from './generators/decor';
 import { generateExpansion } from './generators/expansion';
+import { generateCurated } from './generators/curated';
 
 const buildCache = new Map<string, GeneratedBuild>();
 
@@ -15,7 +16,9 @@ export function generateBlueprint(meta: BlueprintMeta): GeneratedBuild {
   if (cached) return cached;
 
   let builder;
-  if (meta.id.startsWith('exp-')) {
+  if (meta.id.startsWith('cur-')) {
+    builder = generateCurated(meta);
+  } else if (meta.id.startsWith('exp-')) {
     builder = generateExpansion(meta);
   } else {
     switch (meta.category) {

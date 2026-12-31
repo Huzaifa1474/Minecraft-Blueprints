@@ -240,37 +240,37 @@ export const BuilderWorkspace: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#050505] text-[#FAFAFA]">
-      {/* === MONOCHROME STUDIO HEADER === */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09090B] px-3 sm:px-4">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#F8F3E7] text-[#4B2D36]">
+      {/* === TERRACOTTA JOINERY ATELIER STUDIO HEADER === */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#D9CEB8] bg-[#FFF8EA] px-3 sm:px-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#D4D4D8] hover:border-white/25 hover:text-white transition-colors cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 rounded-md border border-[#D9CEB8] bg-[#F8F3E7] px-3 py-1.5 text-xs font-semibold text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Archive</span>
           </button>
 
           {/* Prev / Next Switcher */}
-          <div className="hidden md:flex items-center rounded-full border border-white/[0.08] bg-[#050505] p-0.5 shrink-0">
+          <div className="hidden md:flex items-center rounded-md border border-[#D9CEB8] bg-[#F8F3E7] p-0.5 shrink-0">
             <button
               type="button"
               onClick={() => onNavigateBuild(-1)}
               title="Previous blueprint"
-              className="p-1 text-[#71717A] hover:text-white transition-colors cursor-pointer"
+              className="p-1 text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="px-2 font-mono-cad text-[11px] text-[#E5A95E]">
+            <span className="px-2 font-mono font-mono-cad tabular-nums text-[11px] font-semibold text-[#B54827]">
               #{String(meta.index).padStart(3, '0')}
             </span>
             <button
               type="button"
               onClick={() => onNavigateBuild(1)}
               title="Next blueprint"
-              className="p-1 text-[#71717A] hover:text-white transition-colors cursor-pointer"
+              className="p-1 text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -278,33 +278,35 @@ export const BuilderWorkspace: React.FC<Props> = ({
 
           <div className="min-w-0 pl-1">
             <div className="flex items-center gap-2.5">
-              <h1 className="font-display text-sm sm:text-[15px] font-semibold truncate text-[#FAFAFA]">
+              <h1 className="font-display text-sm sm:text-[16px] font-semibold truncate text-[#4B2D36]">
                 {meta.name}
               </h1>
-              <span className="hidden lg:inline-block font-mono-cad text-[11px] text-[#71717A]">
+              <span className="hidden lg:inline-block font-mono font-mono-cad tabular-nums text-[11px] text-[#806B6D]">
                 {build.width}×{build.height}×{build.depth} · {build.totalBlocks.toLocaleString()} blk
               </span>
             </div>
-            <p className="text-[11px] text-[#71717A] truncate hidden sm:block">
-              {meta.style} / {meta.biome} / {meta.difficulty}
+            <p className="text-[11px] text-[#806B6D] truncate hidden sm:block">
+              {meta.style} · {meta.biome} · {meta.difficulty}
             </p>
           </div>
         </div>
 
-        {/* Minimal Monochrome Mode Controls */}
+        {/* Atelier Studio Mode Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowEnvPicker((v) => !v)}
             title="Choose from 32 surrounding 3D world environments (grass, mountains, forests, water, caves)"
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              showEnvPicker || resolvedEnvId !== 'none'
-                ? 'border-[#E5A95E]/60 bg-[#E5A95E]/15 text-[#F3CA92]'
-                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20'
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              showEnvPicker
+                ? 'border-[#B54827] bg-[#B54827] text-white'
+                : resolvedEnvId !== 'none'
+                ? 'border-[#513817] bg-[#513817] text-[#FFF8EA] hover:bg-[#3F2B11]'
+                : 'border-[#D9CEB8] bg-[#F1E8D5] text-[#4B2D36] hover:border-[#B54827]'
             }`}
           >
             <Mountain className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline max-w-[125px] truncate">
+            <span className="hidden lg:inline max-w-[130px] truncate">
               {activeEnvPreset ? activeEnvPreset.name : 'CAD Only'}
             </span>
           </button>
@@ -313,10 +315,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
             type="button"
             onClick={() => setSplit2D((v) => !v)}
             title="Toggle side-by-side 2D Layer Plan (Shortcut: 2)"
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               split2D
-                ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                ? 'bg-[#B54827] text-white border-[#B54827] shadow-[0_2px_0_#7E2F17]'
+                : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827] hover:bg-[#F1E8D5]'
             }`}
           >
             <SquareSplitHorizontal className="w-3.5 h-3.5" />
@@ -327,10 +329,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
             type="button"
             onClick={() => setXray((v) => !v)}
             title="Toggle X-Ray Cutaway (Shortcut: X)"
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               xray
-                ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                ? 'bg-[#513817] text-[#FFF8EA] border-[#513817]'
+                : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#513817] hover:bg-[#F1E8D5]'
             }`}
           >
             <Scan className="w-3.5 h-3.5" />
@@ -341,26 +343,26 @@ export const BuilderWorkspace: React.FC<Props> = ({
             type="button"
             onClick={() => setGhostPreview((v) => !v)}
             title="Toggle Ghost Block Preview (Shortcut: G)"
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               ghostPreview
-                ? 'border-[#E5A95E]/60 bg-[#E5A95E]/15 text-[#F3CA92]'
-                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                ? 'border-[#B54827]/60 bg-[#B54827]/12 text-[#B54827]'
+                : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#806B6D] hover:text-[#4B2D36]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">Ghost</span>
           </button>
 
-          <div className="h-4 w-[1px] bg-white/10 mx-0.5 hidden sm:block" />
+          <div className="h-4 w-[1px] bg-[#D9CEB8] mx-0.5 hidden sm:block" />
 
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
             title="Auto-rotate turntable (Shortcut: R)"
-            className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
+            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
               autoRotate
-                ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                ? 'bg-[#513817] text-[#FFF8EA] border-[#513817]'
+                : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#513817]'
             }`}
           >
             <RotateCw className="w-3.5 h-3.5" />
@@ -370,10 +372,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
             type="button"
             onClick={() => setShowGrid((v) => !v)}
             title="Toggle CAD grid & compass"
-            className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
+            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
               showGrid
-                ? 'border-white/20 bg-white/[0.08] text-[#FAFAFA]'
-                : 'border-white/[0.07] bg-transparent text-[#52525B]'
+                ? 'border-[#513817]/40 bg-[#F1E8D5] text-[#4B2D36]'
+                : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#806B6D] hover:text-[#4B2D36]'
             }`}
           >
             <Grid className="w-3.5 h-3.5" />
@@ -386,7 +388,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
               setResetSignal((n) => n + 1);
             }}
             title="Reset camera angle"
-            className="p-1.5 rounded-full border border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20 transition-colors cursor-pointer"
+            className="p-1.5 rounded-md border border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827] transition-colors cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5" />
           </button>
@@ -395,10 +397,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
             type="button"
             onClick={onToggleBookmark}
             title={bookmarked ? 'Remove bookmark' : 'Save blueprint'}
-            className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
+            className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
               bookmarked
-                ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#050505]'
-                : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                ? 'bg-[#B54827] border-[#B54827] text-white'
+                : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827]'
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" fill={bookmarked ? 'currentColor' : 'none'} />
@@ -409,9 +411,9 @@ export const BuilderWorkspace: React.FC<Props> = ({
       {/* === STUDIO WORKSPACE === */}
       <div className="flex flex-1 min-h-0 flex-col lg:flex-row">
         <div className="flex flex-1 flex-col min-w-0 min-h-0">
-          <div className="relative flex flex-1 min-h-[280px]">
-            {/* Matte Obsidian Three.js 3D Stage */}
-            <div className="relative flex-1 min-w-0 bg-[#070709]">
+          <div className="relative flex flex-1 min-h-[280px] p-2 sm:p-2.5 gap-2.5 bg-[#F8F3E7]">
+            {/* Dark CAD Blueprint 3D Viewport Bay framed inside Warm Alabaster */}
+            <div className="relative flex-1 min-w-0 bg-[#111923] rounded-xl border border-[#D9CEB8] overflow-hidden shadow-[0_14px_34px_-18px_rgba(75,45,54,0.28)]">
               <Viewport3D
                 build={build}
                 paletteId={paletteId}
@@ -432,19 +434,19 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 onHoverBlock={setHoveredBlock}
               />
 
-              {/* Floating Frosted Step Telemetry Card */}
-              <div className="pointer-events-none absolute top-4 left-4 max-w-[320px] framer-hud rounded-2xl px-4 py-3">
+              {/* Floating Dark Blueprint-Slate Step Telemetry Card */}
+              <div className="pointer-events-none absolute top-3.5 left-3.5 max-w-[330px] rounded-xl bg-[#101822]/88 backdrop-blur-md border border-white/15 px-3.5 py-3 text-[#F8F3E7] shadow-xl">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-mono-cad text-[10px] font-medium text-[#E5A95E]">
-                    0{currentPhase}/06
+                  <span className="font-mono font-mono-cad tabular-nums text-[10px] font-semibold tracking-wider text-[#E76B42]">
+                    STEP 0{currentPhase}/06
                   </span>
-                  <span className="font-display font-semibold text-[#FAFAFA]">
+                  <span className="font-display font-semibold text-[#FFF8EA]">
                     {PHASE_META[currentPhase].title}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#A1A1AA] mt-1 leading-snug">
+                <p className="text-[11px] text-[#C8D1DC] mt-1 leading-snug">
                   {PHASE_META[currentPhase].description}{' '}
-                  <span className="font-mono-cad text-[#FAFAFA]">
+                  <span className="font-mono font-mono-cad tabular-nums text-[#F2B355]">
                     ({currentStepMats.total} blocks)
                   </span>
                 </p>
@@ -453,10 +455,12 @@ export const BuilderWorkspace: React.FC<Props> = ({
                     {currentStepMats.top.map(({ blockId, count, def }) => (
                       <span
                         key={blockId}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 text-[10px] text-[#E4E4E7]"
+                        className="inline-flex items-center gap-1 rounded-md bg-white/[0.07] border border-white/12 px-2 py-0.5 text-[10px] text-[#F8F3E7]"
                       >
                         <BlockIsoIcon def={def} size={13} />
-                        <span className="font-mono-cad text-[#E5A95E]">{count}×</span>
+                        <span className="font-mono font-mono-cad tabular-nums text-[#F2B355]">
+                          {count}×
+                        </span>
                         <span className="truncate max-w-[82px]">{def.name}</span>
                       </span>
                     ))}
@@ -464,8 +468,8 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 )}
               </div>
 
-              {/* Floating Camera Preset Pill */}
-              <div className="hidden sm:flex items-center gap-0.5 absolute top-4 right-4 framer-hud rounded-full p-1">
+              {/* Floating Dark Blueprint-Slate Camera Preset Pill */}
+              <div className="hidden sm:flex items-center gap-0.5 absolute top-3.5 right-3.5 rounded-lg bg-[#101822]/88 backdrop-blur-md border border-white/15 p-1 shadow-lg">
                 {(
                   [
                     ['iso', 'Iso'],
@@ -480,10 +484,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
                       key={mode}
                       type="button"
                       onClick={() => setCameraPreset({ mode, seq: Date.now() })}
-                      className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#FAFAFA] text-[#050505] font-semibold'
-                          : 'text-[#A1A1AA] hover:text-white'
+                          ? 'bg-[#E76B42] text-white font-semibold'
+                          : 'text-[#C8D1DC] hover:text-white hover:bg-white/[0.08]'
                       }`}
                     >
                       {label}
@@ -494,34 +498,34 @@ export const BuilderWorkspace: React.FC<Props> = ({
 
               {/* Floating 32-Environment Studio Selector Drawer */}
               {showEnvPicker && (
-                <div className="absolute top-16 right-4 z-20 w-[336px] max-h-[76%] flex flex-col framer-hud rounded-2xl overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08]">
+                <div className="absolute top-14 right-3.5 z-20 w-[336px] max-h-[76%] flex flex-col rounded-xl bg-[#101822]/94 backdrop-blur-md border border-white/18 text-[#F8F3E7] shadow-2xl overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-white/12">
                     <div>
-                      <h3 className="font-display text-xs font-semibold text-[#FAFAFA]">
+                      <h3 className="font-display text-xs font-semibold text-[#FFF8EA]">
                         3D World Environment (32)
                       </h3>
-                      <p className="text-[10px] text-[#71717A] mt-0.5">
+                      <p className="text-[10px] text-[#9FB0C4] mt-0.5">
                         Wrap surrounding terrain around the build
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowEnvPicker(false)}
-                      className="p-1 text-[#71717A] hover:text-white cursor-pointer"
+                      className="p-1 text-[#9FB0C4] hover:text-white cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
                   {/* Quick Auto / Off toggle */}
-                  <div className="grid grid-cols-2 gap-1.5 p-2.5 border-b border-white/[0.07]">
+                  <div className="grid grid-cols-2 gap-1.5 p-2.5 border-b border-white/10">
                     <button
                       type="button"
                       onClick={() => setEnvChoice('auto')}
-                      className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                         envChoice === 'auto'
-                          ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                          ? 'bg-[#E76B42] text-white border-[#E76B42]'
+                          : 'border-white/12 bg-white/[0.05] text-[#C8D1DC] hover:text-white'
                       }`}
                     >
                       Auto Biome
@@ -529,10 +533,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setEnvChoice('none')}
-                      className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                         envChoice === 'none'
-                          ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                          ? 'bg-[#E76B42] text-white border-[#E76B42]'
+                          : 'border-white/12 bg-white/[0.05] text-[#C8D1DC] hover:text-white'
                       }`}
                     >
                       CAD Grid Only
@@ -540,16 +544,16 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   </div>
 
                   {/* Group tabs */}
-                  <div className="flex gap-1 overflow-x-auto no-scrollbar px-2.5 py-2 border-b border-white/[0.07]">
+                  <div className="flex gap-1 overflow-x-auto no-scrollbar px-2.5 py-2 border-b border-white/10">
                     {ENV_GROUPS.map((grp) => (
                       <button
                         key={grp}
                         type="button"
                         onClick={() => setActiveEnvGroup(grp)}
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                        className={`shrink-0 rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
                           activeEnvGroup === grp
-                            ? 'bg-white/[0.15] text-[#FAFAFA]'
-                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                            ? 'bg-white/18 text-[#FFF8EA]'
+                            : 'text-[#9FB0C4] hover:text-[#F8F3E7]'
                         }`}
                       >
                         {grp}
@@ -566,21 +570,23 @@ export const BuilderWorkspace: React.FC<Props> = ({
                           key={env.id}
                           type="button"
                           onClick={() => setEnvChoice(env.id)}
-                          className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-all cursor-pointer ${
+                          className={`w-full flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-[#E5A95E]/70 bg-[#E5A95E]/12 text-[#FAFAFA]'
-                              : 'border-white/[0.06] bg-white/[0.02] text-[#D4D4D8] hover:bg-white/[0.06]'
+                              ? 'border-[#E76B42] bg-[#E76B42]/18 text-[#FFF8EA]'
+                              : 'border-white/[0.08] bg-white/[0.03] text-[#D7E0EA] hover:bg-white/[0.08]'
                           }`}
                         >
                           <div className="min-w-0">
                             <div className="text-xs font-medium truncate">{env.name}</div>
-                            <div className="text-[10px] text-[#71717A] truncate">{env.subtitle}</div>
+                            <div className="text-[10px] text-[#9FB0C4] truncate">
+                              {env.subtitle}
+                            </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             {env.swatches.map((hex, idx) => (
                               <span
                                 key={idx}
-                                className="h-2.5 w-2.5 rounded-full border border-white/15"
+                                className="h-2.5 w-2.5 rounded-full border border-white/20"
                                 style={{ backgroundColor: hex }}
                               />
                             ))}
@@ -592,19 +598,19 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 </div>
               )}
 
-              {/* Exact Block & Orientation Inspector */}
+              {/* Exact Block & Orientation Inspector (Dark Blueprint-Slate HUD) */}
               {inspectedBlock && inspectedDef && (
-                <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-[360px] framer-hud rounded-2xl border-white/20 p-3.5">
+                <div className="absolute bottom-3.5 left-3.5 right-3.5 sm:right-auto sm:w-[360px] rounded-xl bg-[#101822]/92 backdrop-blur-md border border-white/18 p-3.5 text-[#F8F3E7] shadow-2xl">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] border border-white/[0.09]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] border border-white/15">
                         <BlockIsoIcon def={inspectedDef} size={28} />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-display text-xs font-semibold text-[#FAFAFA] truncate">
+                        <h4 className="font-display text-xs font-semibold text-[#FFF8EA] truncate">
                           {inspectedDef.name}
                         </h4>
-                        <div className="font-mono-cad text-[10px] text-[#71717A] mt-0.5">
+                        <div className="font-mono font-mono-cad tabular-nums text-[10px] text-[#9FB0C4] mt-0.5">
                           XYZ ({inspectedBlock.x}, {inspectedBlock.y}, {inspectedBlock.z}) · Step{' '}
                           {inspectedBlock.phase}
                         </div>
@@ -614,34 +620,34 @@ export const BuilderWorkspace: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedBlock(null)}
-                        className="text-[#71717A] hover:text-white p-0.5 cursor-pointer"
+                        className="text-[#9FB0C4] hover:text-white p-0.5 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
-                  <div className="mt-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2 text-[11px] text-[#E5A95E] font-medium">
+                  <div className="mt-2.5 rounded-lg bg-[#E76B42]/16 border border-[#E76B42]/40 px-3 py-2 text-[11px] text-[#F2B355] font-medium">
                     {getOrientationTip(inspectedBlock)}
                   </div>
                 </div>
               )}
 
               {!inspectedBlock && (
-                <div className="pointer-events-none hidden sm:flex items-center gap-2.5 absolute bottom-4 left-4 framer-hud rounded-full px-3.5 py-1.5 text-[10px] text-[#71717A]">
+                <div className="pointer-events-none hidden sm:flex items-center gap-2.5 absolute bottom-3.5 left-3.5 rounded-lg bg-[#101822]/86 backdrop-blur-md border border-white/14 px-3.5 py-1.5 text-[10px] text-[#B8C5D4]">
                   <span>Drag orbit · Scroll zoom · Click block to inspect</span>
-                  <span className="text-white/15">|</span>
-                  <span className="font-mono-cad text-[#D4D4D8]">Space</span>
+                  <span className="text-white/20">|</span>
+                  <span className="font-mono font-mono-cad text-[#F2B355]">Space</span>
                   <span>Play</span>
-                  <span className="font-mono-cad text-[#D4D4D8]">←/→</span>
+                  <span className="font-mono font-mono-cad text-[#F2B355]">←/→</span>
                   <span>Step</span>
-                  <span className="font-mono-cad text-[#D4D4D8]">↑/↓</span>
+                  <span className="font-mono font-mono-cad text-[#F2B355]">↑/↓</span>
                   <span>Layer</span>
                 </div>
               )}
             </div>
 
             {split2D && (
-              <div className="w-[340px] xl:w-[400px] shrink-0 hidden md:block">
+              <div className="w-[340px] xl:w-[400px] shrink-0 hidden md:block rounded-xl border border-[#D9CEB8] overflow-hidden shadow-[0_12px_28px_-18px_rgba(75,45,54,0.2)]">
                 <LayerGrid2D
                   build={build}
                   paletteId={paletteId}
@@ -654,13 +660,13 @@ export const BuilderWorkspace: React.FC<Props> = ({
             )}
           </div>
 
-          {/* === BOTTOM MONOCHROME TIMELINE & Y-LAYER SCRUBBER === */}
-          <div className="shrink-0 border-t border-white/[0.08] bg-[#09090B] px-3 sm:px-4 py-2.5 space-y-2">
+          {/* === BOTTOM ATELIER 6-PHASE TIMELINE & Y-LAYER SCRUBBER === */}
+          <div className="shrink-0 border-t border-[#D9CEB8] bg-[#FFF8EA] px-3 sm:px-4 py-2.5 space-y-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAFAFA] text-[#050505] hover:bg-[#E4E4E7] transition-colors cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#B54827] text-white hover:bg-[#9C3B1E] shadow-[0_2px_0_#7E2F17] transition-colors cursor-pointer"
                 title={isPlaying ? 'Pause step guide (Space)' : 'Play step-by-step build (Space)'}
               >
                 {isPlaying ? (
@@ -677,7 +683,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   setCurrentPhase((p) => Math.max(1, p - 1) as BuildPhase);
                 }}
                 disabled={currentPhase === 1}
-                className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0F0F12] text-[#A1A1AA] disabled:opacity-30 hover:text-white hover:border-white/20 cursor-pointer"
+                className="flex h-9 w-7 shrink-0 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -694,32 +700,39 @@ export const BuilderWorkspace: React.FC<Props> = ({
                         setIsPlaying(false);
                         setCurrentPhase(step.phase);
                       }}
-                      className={`relative shrink-0 flex-1 min-w-[92px] rounded-xl border px-2.5 py-1.5 text-left overflow-hidden transition-all cursor-pointer ${
+                      className={`relative shrink-0 flex-1 min-w-[92px] rounded-lg border px-2.5 py-1.5 text-left overflow-hidden transition-all cursor-pointer ${
                         active
-                          ? 'border-[#FAFAFA]/40 bg-white/[0.09] text-[#FAFAFA]'
+                          ? 'border-[#B54827] bg-[#B54827] text-white shadow-[0_2px_0_#7E2F17]'
                           : done
-                          ? 'border-white/[0.07] bg-[#0F0F12] text-[#A1A1AA] hover:border-white/20'
-                          : 'border-white/[0.05] bg-[#050505] text-[#52525B] hover:text-[#A1A1AA]'
+                          ? 'border-[#513817]/30 bg-[#F1E8D5] text-[#4B2D36] hover:border-[#513817]'
+                          : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#806B6D] hover:text-[#4B2D36] hover:border-[#B54827]/50'
                       }`}
                     >
-                      {active && (
-                        <span className="absolute inset-x-0 top-0 h-[2px] bg-[#E5A95E]" />
-                      )}
                       <div className="flex items-center justify-between gap-1 text-[9.5px] leading-tight">
-                        <span className="flex items-center gap-1 font-mono-cad">
+                        <span className="flex items-center gap-1 font-mono font-mono-cad tabular-nums">
                           {done ? (
-                            <Check className="w-2.5 h-2.5 text-[#E5A95E] shrink-0" />
+                            <Check className="w-2.5 h-2.5 text-[#513817] shrink-0 stroke-[2.75]" />
                           ) : (
-                            <span className={active ? 'text-[#E5A95E]' : 'text-[#52525B]'}>
+                            <span
+                              className={
+                                active ? 'text-[#F8F3E7] font-semibold' : 'text-[#806B6D]'
+                              }
+                            >
                               0{step.phase}
                             </span>
                           )}
                         </span>
-                        <span className="font-mono-cad opacity-75">{step.blockCount}</span>
+                        <span
+                          className={`font-mono font-mono-cad tabular-nums ${
+                            active ? 'text-white/90' : 'text-[#806B6D]'
+                          }`}
+                        >
+                          {step.blockCount}
+                        </span>
                       </div>
                       <div
                         className={`text-[10.5px] font-semibold leading-tight truncate mt-0.5 ${
-                          active ? 'text-[#FAFAFA]' : ''
+                          active ? 'text-white' : 'text-[#4B2D36]'
                         }`}
                       >
                         {PHASE_META[step.phase].short}
@@ -736,7 +749,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   setCurrentPhase((p) => Math.min(6, p + 1) as BuildPhase);
                 }}
                 disabled={currentPhase === 6}
-                className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0F0F12] text-[#A1A1AA] disabled:opacity-30 hover:text-white hover:border-white/20 cursor-pointer"
+                className="flex h-9 w-7 shrink-0 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -744,10 +757,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setStepOnly((v) => !v)}
-                className={`hidden sm:flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`hidden sm:flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
                   stepOnly
-                    ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                    : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                    ? 'bg-[#513817] text-[#FFF8EA] border-[#513817]'
+                    : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#513817]'
                 }`}
                 title="Isolate only blocks placed in the current step"
               >
@@ -757,7 +770,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
             </div>
 
             {/* Precision Y-Layer Scrubber */}
-            <div className="flex flex-wrap items-center gap-2.5 rounded-xl bg-[#050505] border border-white/[0.07] px-3 py-1.5">
+            <div className="flex flex-wrap items-center gap-2.5 rounded-lg bg-[#F8F3E7] border border-[#D9CEB8] px-3 py-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -765,10 +778,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   setLayerEnabled(next);
                   if (next && !split2D) setSplit2D(true);
                 }}
-                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                   layerEnabled
-                    ? 'bg-[#FAFAFA] text-[#050505] font-semibold'
-                    : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                    ? 'bg-[#B54827] text-white'
+                    : 'bg-[#F1E8D5] text-[#4B2D36] hover:bg-[#E7DAC2]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -781,7 +794,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   onClick={() => stepLayer(-1)}
                   disabled={maxLayer <= 0}
                   title="Down one block layer (↓)"
-                  className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.09] bg-white/[0.03] text-[#D4D4D8] disabled:opacity-30 hover:border-white/25 cursor-pointer"
+                  className="flex h-6 w-6 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
                 >
                   <Minus className="w-3 h-3" />
                 </button>
@@ -790,7 +803,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
                   onClick={() => stepLayer(1)}
                   disabled={maxLayer >= build.height - 1}
                   title="Up one block layer (↑)"
-                  className="flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.09] bg-white/[0.03] text-[#D4D4D8] disabled:opacity-30 hover:border-white/25 cursor-pointer"
+                  className="flex h-6 w-6 items-center justify-center rounded-md border border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] disabled:opacity-35 hover:border-[#B54827] hover:text-[#B54827] cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
                 </button>
@@ -806,11 +819,12 @@ export const BuilderWorkspace: React.FC<Props> = ({
                     setLayerEnabled(true);
                     setMaxLayer(Number(e.target.value));
                   }}
-                  className="studio-slider flex-1"
+                  style={{ accentColor: '#B54827' }}
+                  className="studio-slider flex-1 accent-[#B54827]"
                   aria-label="Layer height slider"
                 />
-                <span className="font-mono-cad text-xs text-[#E5A95E] shrink-0 min-w-[74px] text-right">
-                  Layer {maxLayer + 1}/{build.height}
+                <span className="font-mono font-mono-cad tabular-nums text-[11px] font-semibold tracking-wider text-[#B54827] shrink-0 min-w-[92px] text-right">
+                  LAYER {maxLayer + 1} / {build.height}
                 </span>
               </div>
 
@@ -818,10 +832,10 @@ export const BuilderWorkspace: React.FC<Props> = ({
                 type="button"
                 disabled={!layerEnabled}
                 onClick={() => setIsolateLayer((v) => !v)}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-30 cursor-pointer ${
+                className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition-colors disabled:opacity-35 cursor-pointer ${
                   isolateLayer && layerEnabled
-                    ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]'
-                    : 'border-white/[0.09] text-[#A1A1AA] hover:text-white'
+                    ? 'bg-[#513817] text-[#FFF8EA] border-[#513817]'
+                    : 'border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] hover:border-[#513817]'
                 }`}
               >
                 Single Layer
@@ -830,7 +844,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right-Hand Survival Utility Panel */}
+        {/* Right-Hand Terracotta Joinery Atelier Spec Sheet */}
         <div className="w-full lg:w-[324px] xl:w-[356px] shrink-0 h-[340px] lg:h-auto">
           <UtilityPanel
             build={build}

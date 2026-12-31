@@ -2,16 +2,25 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
-  Box,
+  Building2,
+  Castle,
   ChevronLeft,
   ChevronRight,
   Columns3,
+  Compass,
+  Flame,
   Globe2,
+  Home,
+  Layers,
   LayoutGrid,
+  Mountain,
   Move3d,
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Sparkles,
+  Trees,
+  Wheat,
   X,
 } from 'lucide-react';
 import {
@@ -31,6 +40,7 @@ import {
 } from '../engine';
 import { IsometricThumbnail } from './IsometricThumbnail';
 import { HeroStage3D } from './HeroStage3D';
+import { BlockIsoIcon } from './BlockIsoIcon';
 
 interface GalleryViewProps {
   onSelectBuild: (meta: BlueprintMeta, initialEnvId?: string) => void;
@@ -38,13 +48,86 @@ interface GalleryViewProps {
   onToggleBookmark: (id: string) => void;
 }
 
-const HERO_DIORAMAS = [
-  { id: 'exp-waterfall_grotto_mansion-01', label: '01  Waterfall Cliff', env: 'waterfall_gorge' },
-  { id: 'modern-01', label: '02  Grand Estate', env: 'royal_gardens' },
-  { id: 'exp-treehouse_canopy-01', label: '03  Canopy Treehouse', env: 'oak_woodland' },
-  { id: 'exp-japanese_ryokan_onsen-01', label: '04  Onsen Ryokan', env: 'sakura_grove' },
-  { id: 'exp-floating_sky_island-01', label: '05  Sky Island', env: 'sky_islands' },
+type HeroMode = 'mansion' | 'contiguous' | 'orbit3d';
+
+interface HeroDioramaSpec {
+  id: string;
+  fallbackId: string;
+  label: string;
+  env: string;
+}
+
+const HERO_DIORAMAS: HeroDioramaSpec[] = [
+  {
+    id: 'cur-survival-timber-deepslate-estate-01',
+    fallbackId: 'exp-waterfall_grotto_mansion-01',
+    label: '01  Deepslate Estate',
+    env: 'waterfall_gorge',
+  },
+  {
+    id: 'cur-contiguous-canal-row-01',
+    fallbackId: 'modern-01',
+    label: '02  Canal Townhouses',
+    env: 'royal_gardens',
+  },
+  {
+    id: 'cur-bridge-twin-villas-01',
+    fallbackId: 'exp-treehouse_canopy-01',
+    label: '03  Bridge Twin Villas',
+    env: 'alpine_peaks',
+  },
+  {
+    id: 'cur-japanese-koi-compound-01',
+    fallbackId: 'exp-japanese_ryokan_onsen-01',
+    label: '04  Koi Compound',
+    env: 'sakura_grove',
+  },
+  {
+    id: 'cur-fallingwater-cantilever-01',
+    fallbackId: 'exp-floating_sky_island-01',
+    label: '05  Fallingwater Villa',
+    env: 'waterfall_gorge',
+  },
 ];
+
+const HERO_SCENES = {
+  mansion: {
+    image: '/hero-mansion.jpg',
+    imagePosition: 'object-[66%_center]',
+    eyebrow: 'GOLDEN-HOUR SHOWCASE · TIMBER & DEEPSLATE ESTATE',
+    headline: 'Handcrafted Minecraft houses, built layer by layer.',
+    subcopy:
+      'Step inside golden-hour timber mansions, waterfall villas, and connected multi-house villages — with real-time 3D orbit, slice-by-slice blueprints, and exact survival block stacks.',
+    buildId: 'cur-survival-timber-deepslate-estate-01',
+    fallbackBuildId: 'exp-waterfall_grotto_mansion-01',
+    envId: 'waterfall_gorge',
+    paletteBlocks: [
+      { id: 'deepslate_tiles', label: 'Deepslate Tiles' },
+      { id: 'stripped_spruce_log', label: 'Stripped Spruce' },
+      { id: 'diorite', label: 'Calcite' },
+      { id: 'cherry_leaves', label: 'Cherry Leaves' },
+      { id: 'lantern', label: 'Lantern' },
+    ],
+  },
+  contiguous: {
+    image: '/hero-contiguous.jpg',
+    imagePosition: 'object-[56%_center]',
+    eyebrow: 'CONNECTED ARCHITECTURE · CLIFFSIDE & CANAL VILLAGE',
+    headline: 'Contiguous villages & bridged estates, unified in 3D.',
+    subcopy:
+      'Build interlocking canal townhouse rows, terraced hillside clusters, covered stone-arch bridges, and cloistered guild compounds — engineered block by block.',
+    buildId: 'cur-contiguous-canal-row-01',
+    fallbackBuildId: 'modern-01',
+    envId: 'alpine_peaks',
+    paletteBlocks: [
+      { id: 'stone_bricks', label: 'Stone Bricks' },
+      { id: 'terracotta', label: 'Terracotta' },
+      { id: 'copper_block', label: 'Oxidized Copper' },
+      { id: 'spruce_log', label: 'Spruce Log' },
+      { id: 'lantern', label: 'Lantern' },
+    ],
+  },
+} as const;
 
 const FEATURED_WORLD_IDS = [
   'alpine_peaks',
@@ -55,6 +138,31 @@ const FEATURED_WORLD_IDS = [
   'sky_islands',
   'lush_cavern',
   'frozen_glacier',
+];
+
+const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  all: Layers,
+  contiguous: Building2,
+  Building2,
+  modern: Home,
+  underground: Mountain,
+  cottages: Trees,
+  medieval: Castle,
+  starter: Compass,
+  farms: Wheat,
+  decor: Flame,
+};
+
+const PREFERRED_QUICK_STYLES = [
+  'Canal Row',
+  'Terraced Row',
+  'Bridge Villas',
+  'Courtyard Compound',
+  '2-Color Mansion',
+  'Waterfall Cave',
+  'Treehouse',
+  'Ryokan Onsen',
+  'Alpine Chalet',
 ];
 
 function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
@@ -79,6 +187,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   const [onlySaved, setOnlySaved] = useState(false);
   const [sortMode, setSortMode] = useState<'featured' | 'index'>('featured');
   const [density, setDensity] = useState<3 | 4>(3);
+  const [heroMode, setHeroMode] = useState<HeroMode>('mansion');
   const [heroIdx, setHeroIdx] = useState(0);
   const [visibleLimit, setVisibleLimit] = useState(36);
 
@@ -102,20 +211,25 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   const metricsMap = useMemo(() => {
     const map = new Map<
       string,
-      { w: number; h: number; d: number; total: number; swatches: string[] }
+      { w: number; h: number; d: number; total: number; swatches: string[]; topBlockIds: string[] }
     >();
     for (const bp of ALL_BLUEPRINTS) {
       const built = generateBlueprint(bp);
-      const swatches = built.materials
-        .filter((m) => m.blockId !== 'grass_block' && m.blockId !== 'dirt' && m.blockId !== 'water')
-        .slice(0, 3)
-        .map((m) => getBlockDef(m.blockId).color);
+      const structural = built.materials.filter(
+        (m) => m.blockId !== 'grass_block' && m.blockId !== 'dirt' && m.blockId !== 'water',
+      );
+      const swatches = structural.slice(0, 3).map((m) => getBlockDef(m.blockId).color);
+      const topBlockIds = structural.slice(0, 5).map((m) => m.blockId);
       map.set(bp.id, {
         w: built.width,
         h: built.height,
         d: built.depth,
         total: built.totalBlocks,
-        swatches: swatches.length > 0 ? swatches : ['#FAFAFA', '#52525B'],
+        swatches: swatches.length > 0 ? swatches : ['#B54827', '#6E4E2E', '#454549'],
+        topBlockIds:
+          topBlockIds.length >= 3
+            ? topBlockIds
+            : ['deepslate_tiles', 'stripped_spruce_log', 'diorite', 'oak_planks', 'lantern'],
       });
     }
     return map;
@@ -127,25 +241,68 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     return map;
   }, []);
 
+  const resolveBuild = (id: string, fallbackId: string): BlueprintMeta =>
+    byId.get(id) ?? byId.get(fallbackId) ?? ALL_BLUEPRINTS[0];
+
   const heroDioramas = useMemo(
     () =>
       HERO_DIORAMAS.map((item) => ({
         ...item,
-        meta: byId.get(item.id) || ALL_BLUEPRINTS[0],
+        meta: resolveBuild(item.id, item.fallbackId),
       })),
     [byId],
   );
 
-  const activeHero = heroDioramas[heroIdx] || heroDioramas[0];
-  const activeHeroMetrics = metricsMap.get(activeHero.meta.id)!;
+  const activeHero3D = heroDioramas[heroIdx] || heroDioramas[0];
+
+  const activeHeroBuild = useMemo(() => {
+    if (heroMode === 'orbit3d') {
+      return { meta: activeHero3D.meta, env: activeHero3D.env };
+    }
+    const scene = HERO_SCENES[heroMode];
+    return {
+      meta: resolveBuild(scene.buildId, scene.fallbackBuildId),
+      env: scene.envId,
+    };
+  }, [heroMode, activeHero3D, byId]);
+
+  const activeHeroMetrics = metricsMap.get(activeHeroBuild.meta.id) ?? {
+    w: 24,
+    h: 16,
+    d: 20,
+    total: 1840,
+    swatches: ['#37373B', '#735334', '#E2E0DA'],
+    topBlockIds: ['deepslate_tiles', 'stripped_spruce_log', 'diorite', 'cherry_leaves', 'lantern'],
+  };
+
+  const activePaletteChips = useMemo(() => {
+    if (heroMode === 'orbit3d') {
+      return activeHeroMetrics.topBlockIds.slice(0, 5).map((id) => ({
+        id,
+        label: getBlockDef(id).name,
+      }));
+    }
+    return HERO_SCENES[heroMode].paletteBlocks;
+  }, [heroMode, activeHeroMetrics]);
+
+  const hasContiguousCategory = useMemo(
+    () => CATEGORIES.some((c) => c.id === 'contiguous'),
+    [],
+  );
+
+  const contiguousCount = useMemo(
+    () => CATEGORIES.find((c) => c.id === 'contiguous')?.count ?? 0,
+    [],
+  );
 
   const bentoSamples = useMemo(
     () => ({
-      mansion: byId.get('modern-01') || ALL_BLUEPRINTS[0],
-      cave: byId.get('underground-01') || ALL_BLUEPRINTS[0],
-      sky: byId.get('exp-floating_sky_island-01') || ALL_BLUEPRINTS[0],
-      ryokan: byId.get('exp-japanese_ryokan_onsen-01') || ALL_BLUEPRINTS[0],
-      windmill: byId.get('exp-windmill_farmhouse-01') || ALL_BLUEPRINTS[0],
+      contiguous: resolveBuild('cur-contiguous-canal-row-01', 'exp-venetian_canal_house-01'),
+      mansion: resolveBuild('cur-survival-timber-deepslate-estate-01', 'modern-01'),
+      cave: resolveBuild('cur-fallingwater-cantilever-01', 'underground-01'),
+      sky: resolveBuild('cur-canopy-treehouse-village-01', 'exp-floating_sky_island-01'),
+      ryokan: resolveBuild('cur-japanese-koi-compound-01', 'exp-japanese_ryokan_onsen-01'),
+      windmill: resolveBuild('exp-windmill_farmhouse-01', 'farms-01'),
     }),
     [byId],
   );
@@ -158,9 +315,18 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     [],
   );
 
+  const quickStyleChips = useMemo(() => {
+    const valid = new Set(FILTER_STYLES);
+    const matched = PREFERRED_QUICK_STYLES.filter((s) => valid.has(s));
+    if (matched.length >= 6) return matched.slice(0, 7);
+    const extras = FILTER_STYLES.filter((s) => s !== 'All' && !matched.includes(s));
+    return [...matched, ...extras].slice(0, 7);
+  }, []);
+
   const orderedBlueprints = useMemo(() => {
     if (sortMode === 'index') return ALL_BLUEPRINTS;
     const priorityOrder: CategoryId[] = [
+      'contiguous',
       'modern',
       'underground',
       'cottages',
@@ -171,9 +337,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     ];
     const buckets = new Map<CategoryId, BlueprintMeta[]>();
     for (const c of priorityOrder) buckets.set(c, []);
-    const expList = ALL_BLUEPRINTS.filter((b) => b.index > 150);
-    const origList = ALL_BLUEPRINTS.filter((b) => b.index <= 150);
-    const combined: BlueprintMeta[] = [];
+    const curatedList = ALL_BLUEPRINTS.filter((b) => b.id.startsWith('cur-'));
+    const expList = ALL_BLUEPRINTS.filter((b) => !b.id.startsWith('cur-') && b.index > 150);
+    const origList = ALL_BLUEPRINTS.filter((b) => !b.id.startsWith('cur-') && b.index <= 150);
+    const combined: BlueprintMeta[] = [...curatedList];
     const maxPair = Math.max(expList.length, origList.length);
     for (let i = 0; i < maxPair; i++) {
       if (expList[i]) combined.push(expList[i]);
@@ -181,7 +348,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     }
     for (const bp of combined) buckets.get(bp.category)?.push(bp);
     const result: BlueprintMeta[] = [];
-    const maxLen = Math.max(...Array.from(buckets.values()).map((arr) => arr.length));
+    const maxLen = Math.max(0, ...Array.from(buckets.values()).map((arr) => arr.length));
     for (let i = 0; i < maxLen; i++) {
       for (const c of priorityOrder) {
         const item = buckets.get(c)?.[i];
@@ -243,7 +410,13 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   };
 
   const jumpToCollection = (cat: CategoryId | 'all', style = 'All') => {
-    setSelectedCategory(cat);
+    if (cat === 'contiguous' && !hasContiguousCategory) {
+      setSelectedCategory('all');
+      setSearch('Contiguous');
+    } else {
+      setSelectedCategory(cat);
+      setSearch('');
+    }
     setStyleFilter(style);
     setBiomeFilter('All');
     setSizeFilter('All');
@@ -262,11 +435,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   const savedCount = Object.values(bookmarks).filter(Boolean).length;
   const catCount = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)?.count ?? 0;
 
+  const grassBlockDef = useMemo(() => getBlockDef('grass_block'), []);
+
   return (
-    <div className="min-h-screen bg-[#050506] text-[#FAFAFA] framer-ambient flex flex-col">
-      {/* === FLOATING FRAMER GLASS NAVIGATION === */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#050506]/72 backdrop-blur-2xl">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#F8F3E7] text-[#4B2D36] atelier-ambient flex flex-col">
+      {/* === TRANSLUCENT WARM ALABASTER ATELIER HEADER === */}
+      <header className="sticky top-0 z-40 border-b border-[#D9CEB8] bg-[#F8F3E7]/92 backdrop-blur-xl">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
+          {/* Isometric Grass-Block Brand Emblem in Archival Cream Square */}
           <button
             type="button"
             onClick={() => {
@@ -275,60 +451,81 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             }}
             className="flex items-center gap-2.5 shrink-0 cursor-pointer group"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAFAFA] text-[#050506] transition-transform duration-200 group-hover:scale-95">
-              <Box className="w-4 h-4 stroke-[2.25]" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#FFF8EA] border border-[#D9CEB8] shadow-[0_2px_6px_rgba(75,45,54,0.08)] transition-transform duration-200 group-hover:scale-95">
+              <BlockIsoIcon def={grassBlockDef} size={26} />
             </span>
-            <span className="font-display text-[15px] font-semibold tracking-tight text-[#FAFAFA]">
-              CraftBlueprint
-            </span>
-            <span className="font-mono-cad text-[10px] text-[#71717A] border border-white/10 rounded px-1.5 py-0.5 hidden sm:inline">
-              3D
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-display text-[17px] font-bold tracking-tight text-[#4B2D36]">
+                CraftBlueprint
+              </span>
+              <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#FFF8EA] bg-[#513817] rounded-[5px] px-1.5 py-0.5 hidden sm:inline">
+                3D
+              </span>
+            </div>
           </button>
 
-          {/* Centered Floating Pill Nav */}
-          <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+          {/* Warm Vellum Joinery Navigation Rail */}
+          <nav className="hidden lg:flex items-center gap-1 rounded-[8px] border border-[#D9CEB8] bg-[#F1E8D5]/80 p-1">
             <button
               type="button"
               onClick={() => {
                 resetFilters();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                !hasFilters ? 'bg-[#FAFAFA] text-[#050506]' : 'text-[#A1A1AA] hover:text-white'
+              className={`rounded-[6px] px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                !hasFilters
+                  ? 'bg-[#FFF8EA] text-[#4B2D36] border border-[#D9CEB8] shadow-xs'
+                  : 'text-[#806B6D] hover:text-[#4B2D36]'
               }`}
             >
-              Showcase
+              Hero
             </button>
             <button
               type="button"
               onClick={() =>
                 collectionsSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
               }
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+              className="rounded-[6px] px-3.5 py-1.5 text-xs font-medium text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
             >
               Collections
             </button>
             <button
               type="button"
-              onClick={() => worldsSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+              onClick={() => jumpToCollection('contiguous')}
+              className={`inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                selectedCategory === 'contiguous'
+                  ? 'bg-[#2D6A4F] text-white'
+                  : 'text-[#4B2D36] hover:bg-[#FFF8EA]'
+              }`}
             >
-              32 Worlds
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  selectedCategory === 'contiguous' ? 'bg-[#FFF8EA]' : 'bg-[#2D6A4F]'
+                }`}
+              />
+              Contiguous
             </button>
             <button
               type="button"
               onClick={() => archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+              className="rounded-[6px] px-3.5 py-1.5 text-xs font-medium text-[#806B6D] hover:text-[#4B2D36] transition-colors cursor-pointer"
             >
               Archive ({ALL_BLUEPRINTS.length})
             </button>
+            <button
+              type="button"
+              onClick={() => onSelectBuild(activeHeroBuild.meta, activeHeroBuild.env)}
+              className="ml-1 inline-flex items-center gap-1 rounded-[6px] bg-[#B54827] hover:bg-[#9C3B1E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer shadow-xs"
+            >
+              Open 3D Studio
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
           </nav>
 
-          {/* Right Search + Saved */}
-          <div className="flex items-center gap-2.5 flex-1 lg:flex-none justify-end">
-            <div className="relative w-full max-w-[240px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#71717A]" />
+          {/* Right Cream Search + Saved */}
+          <div className="flex items-center gap-2 flex-1 lg:flex-none justify-end">
+            <div className="relative w-full max-w-[235px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#806B6D]" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -338,19 +535,19 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   setVisibleLimit(48);
                 }}
                 placeholder={`Search ${ALL_BLUEPRINTS.length} builds...`}
-                className="w-full rounded-full bg-white/[0.04] border border-white/[0.09] pl-8 pr-8 py-1.5 text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-white/30 focus:bg-white/[0.07] transition-all"
+                className="w-full rounded-[6px] bg-[#FFF8EA] border border-[#D9CEB8] pl-8 pr-8 py-1.5 text-xs text-[#4B2D36] placeholder-[#806B6D] focus:outline-none focus:border-[#B54827] transition-colors"
               />
               {search ? (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#806B6D] hover:text-[#4B2D36] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               ) : (
-                <kbd className="pointer-events-none hidden sm:inline-flex absolute right-2.5 top-1/2 -translate-y-1/2 font-mono-cad text-[10px] text-[#52525B]">
+                <kbd className="pointer-events-none hidden sm:inline-flex absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-[#806B6D] bg-[#F8F3E7] border border-[#D9CEB8] rounded px-1">
                   /
                 </kbd>
               )}
@@ -362,16 +559,16 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 setOnlySaved((v) => !v);
                 archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`shrink-0 flex items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 onlySaved
-                  ? 'bg-[#FAFAFA] text-[#050506] border-[#FAFAFA]'
-                  : 'border-white/[0.09] bg-white/[0.03] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                  ? 'bg-[#513817] text-[#FFF8EA] border-[#513817]'
+                  : 'border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827]'
               }`}
             >
               <Bookmark className="w-3.5 h-3.5" fill={onlySaved ? 'currentColor' : 'none'} />
               <span className="hidden sm:inline">Saved</span>
               {savedCount > 0 && (
-                <span className="font-mono-cad text-[10px] opacity-80">{savedCount}</span>
+                <span className="font-mono text-[10px] opacity-85">{savedCount}</span>
               )}
             </button>
           </div>
@@ -380,202 +577,308 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
       <main className="flex-1">
         {/* ================================================================
-            SECTION 1: CINEMATIC FULL-BLEED INTERACTIVE 3D FRAMER HERO
+            SECTION 1: MUSEUM-FRAMED GOLDEN-HOUR MINECRAFT HERO
            ================================================================ */}
         {!hasFilters && (
           <>
-            <section className="mx-auto max-w-[1380px] px-5 sm:px-8 pt-12 sm:pt-16 pb-12">
-              {/* Centered Editorial Headline */}
-              <div className="mx-auto max-w-3xl text-center space-y-5">
-                <div className="framer-reveal inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.035] px-3.5 py-1 text-xs text-[#D4D4D8]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#E5A95E]" />
-                  <span>{ALL_BLUEPRINTS.length} unique 3D architectures · 32 living worlds</span>
-                </div>
+            <section className="mx-auto max-w-[1400px] px-4 sm:px-7 pt-5 sm:pt-7 pb-10">
+              {/* Tactile Warm Cream Archival Mat */}
+              <div className="atelier-mat p-2 sm:p-3">
+                <div className="relative min-h-[580px] lg:h-[74vh] max-h-[800px] w-full rounded-[14px] border border-[#D9CEB8]/70 bg-[#1B1615] overflow-hidden flex flex-col justify-between">
+                  {/* === BACKGROUND LAYER: 3-MODE INSTANT HERO STAGE === */}
+                  {heroMode === 'orbit3d' ? (
+                    <div className="absolute inset-0 z-0">
+                      <HeroStage3D meta={activeHero3D.meta} envOverrideId={activeHero3D.env} />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 atelier-hero-bottom-fade" />
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 z-0 overflow-hidden">
+                      <img
+                        key={heroMode}
+                        src={HERO_SCENES[heroMode].image}
+                        alt={
+                          heroMode === 'mansion'
+                            ? 'Golden-hour shader-lit Minecraft luxury timber and deepslate mansion with waterfall garden'
+                            : 'Sunset shader-lit Minecraft contiguous cliffside and canal village with stone arch bridges'
+                        }
+                        className={`h-full w-full object-cover ${HERO_SCENES[heroMode].imagePosition} mc-kenburns select-none`}
+                      />
+                      {/* Refined warm deep-espresso left scrim preserving the sunlit right 58% of the house */}
+                      <div className="pointer-events-none absolute inset-0 atelier-hero-scrim" />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 atelier-hero-bottom-fade" />
+                    </div>
+                  )}
 
-                <h1 className="framer-reveal framer-delay-1 font-display text-4xl sm:text-6xl lg:text-[66px] font-semibold tracking-[-0.045em] leading-[0.98] text-[#FAFAFA]">
-                  Build extraordinary worlds, one layer at a time.
-                </h1>
+                  {/* === TOP / MAIN HERO FOREGROUND === */}
+                  {heroMode === 'orbit3d' ? (
+                    /* Clean Live 3D Orbit Stage HUD inside Atelier Mat */
+                    <div className="relative z-10 flex flex-col justify-between flex-1 p-4 sm:p-6 pointer-events-none">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="cad-hud-panel pointer-events-auto rounded-[10px] px-4 py-2.5 flex items-center gap-3">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#E76B42]/18 border border-[#E76B42]/38 text-[#F5D6BA]">
+                            <Move3d className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[10px] font-semibold tracking-[0.06em] uppercase text-[#F5D6BA]">
+                                LIVE 3D STAGE · #{String(activeHero3D.meta.index).padStart(3, '0')}
+                              </span>
+                              <span className="text-[11px] text-[#D8CEC2] hidden sm:inline">
+                                Drag anywhere to orbit diorama
+                              </span>
+                            </div>
+                            <div className="font-display text-sm sm:text-base font-semibold text-[#FFF8EA]">
+                              {activeHero3D.meta.name}
+                            </div>
+                          </div>
+                        </div>
 
-                <p className="framer-reveal framer-delay-2 mx-auto max-w-xl text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-                  An interactive 3D Minecraft architecture studio uniting two-tone mansions, waterfall mountain caves, canopy treehouses, and Japanese ryokans inside 32 living voxel worlds.
-                </p>
-
-                <div className="framer-reveal framer-delay-3 flex flex-wrap items-center justify-center gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onSelectBuild(activeHero.meta, activeHero.env)}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#FAFAFA] px-6 py-3 text-xs sm:text-sm font-semibold text-[#050506] hover:bg-[#E4E4E7] transition-all cursor-pointer shadow-[0_0_40px_-8px_rgba(255,255,255,0.45)]"
-                  >
-                    Open 3D Blueprint Studio
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      archiveSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
-                    }
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 py-3 text-xs sm:text-sm font-medium text-[#FAFAFA] hover:bg-white/[0.08] transition-colors cursor-pointer"
-                  >
-                    Browse all {ALL_BLUEPRINTS.length} builds
-                  </button>
-                </div>
-              </div>
-
-              {/* FULL-WIDTH LIVE REAL-TIME INTERACTIVE 3D DIORAMA STAGE */}
-              <div className="framer-reveal framer-delay-3 mt-10 sm:mt-12 relative rounded-[26px] border border-white/[0.11] bg-[#08080B] overflow-hidden shadow-[0_40px_100px_-30px_rgba(0,0,0,0.95)]">
-                {/* Live Three.js Canvas */}
-                <div className="relative h-[400px] sm:h-[500px] w-full">
-                  <HeroStage3D meta={activeHero.meta} envOverrideId={activeHero.env} />
-
-                  {/* Subtle bottom gradient scrim so floating switcher dock pops cleanly */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050506]/90 via-[#050506]/35 to-transparent" />
-
-                  {/* Floating Top-Left Live Diorama Telemetry */}
-                  <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-5 framer-hud rounded-2xl px-4 py-2.5 flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.08] text-[#E5A95E]">
-                      <Move3d className="w-3.5 h-3.5" />
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono-cad text-[10px] text-[#E5A95E]">
-                          LIVE 3D · #{String(activeHero.meta.index).padStart(3, '0')}
-                        </span>
-                        <span className="text-[10px] text-[#71717A] hidden sm:inline">
-                          Drag to spin diorama
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onSelectBuild(activeHero3D.meta, activeHero3D.env)}
+                          className="atelier-btn-terracotta pointer-events-auto inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-xs font-semibold cursor-pointer"
+                        >
+                          Open 3D Blueprint Studio
+                          <ArrowUpRight className="w-4 h-4" />
+                        </button>
                       </div>
-                      <div className="font-display text-sm font-semibold text-[#FAFAFA]">
-                        {activeHero.meta.name}
+
+                      {/* 5-Diorama Live Switcher Rail */}
+                      <div className="flex justify-center pt-4">
+                        <div className="cad-hud-panel pointer-events-auto rounded-[10px] p-1 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+                          {heroDioramas.map((item, idx) => {
+                            const active = idx === heroIdx;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setHeroIdx(idx)}
+                                className={`shrink-0 rounded-[6px] px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                                  active
+                                    ? 'bg-[#B54827] text-white font-semibold shadow-xs'
+                                    : 'text-[#E5DCD0] hover:text-white hover:bg-white/10'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    /* Left-Aligned Editorial Fraunces Copy Over Sunlit Minecraft Vista */
+                    <div className="relative z-10 flex-1 flex items-center px-6 sm:px-10 lg:px-14 pt-10 pb-6">
+                      <div className="max-w-[540px] space-y-5">
+                        {/* Authentic Grass-Block World Badge */}
+                        <div className="framer-reveal inline-flex items-center gap-2 rounded-[6px] border border-[#FFF8EA]/25 bg-[#2B1B1E]/78 backdrop-blur-md px-3 py-1.5 text-xs text-[#FFF8EA] shadow-sm">
+                          <BlockIsoIcon def={grassBlockDef} size={16} />
+                          <span className="font-medium">
+                            {ALL_BLUEPRINTS.length} Architectural Blueprints · 32 Biomes · Contiguous Builds
+                          </span>
+                        </div>
 
-                  {/* Floating Top-Right Open Studio CTA */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectBuild(activeHero.meta, activeHero.env)}
-                    className="absolute top-4 right-4 sm:top-5 sm:right-5 framer-hud rounded-full px-4 py-2 text-xs font-medium text-[#FAFAFA] hover:bg-[#FAFAFA] hover:text-[#050506] transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span className="hidden sm:inline font-mono-cad text-[10px] opacity-75">
-                      {activeHeroMetrics.w}×{activeHeroMetrics.h}×{activeHeroMetrics.d} ·{' '}
-                      {activeHeroMetrics.total.toLocaleString()} blk
-                    </span>
-                    <span className="font-semibold">Inspect</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
+                        <div className="framer-reveal framer-delay-1 space-y-3">
+                          <div className="atelier-kicker text-[11px] font-semibold text-[#F5D6BA]">
+                            {HERO_SCENES[heroMode].eyebrow}
+                          </div>
 
-                  {/* Floating Bottom 5-Diorama Live Switcher Dock */}
-                  <div className="absolute bottom-4 inset-x-4 sm:bottom-5 sm:inset-x-5 flex items-center justify-center">
-                    <div className="framer-hud rounded-full p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
-                      {heroDioramas.map((item, idx) => {
-                        const active = idx === heroIdx;
-                        return (
+                          <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.05] text-[#FFF8EA] drop-shadow-[0_4px_24px_rgba(27,16,18,0.65)]">
+                            {HERO_SCENES[heroMode].headline}
+                          </h1>
+                        </div>
+
+                        <p className="framer-reveal framer-delay-2 text-sm sm:text-[15.5px] text-[#F2E6D8] leading-[1.6] drop-shadow-[0_2px_12px_rgba(27,16,18,0.55)]">
+                          {HERO_SCENES[heroMode].subcopy}
+                        </p>
+
+                        {/* Kiln Terracotta Primary CTA + Warm Glass Secondary CTA */}
+                        <div className="framer-reveal framer-delay-3 flex flex-wrap items-center gap-3 pt-1">
                           <button
-                            key={item.id}
                             type="button"
-                            onClick={() => setHeroIdx(idx)}
-                            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
-                              active
-                                ? 'bg-[#FAFAFA] text-[#050506] font-semibold shadow'
-                                : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.06]'
-                            }`}
+                            onClick={() => onSelectBuild(activeHeroBuild.meta, activeHeroBuild.env)}
+                            className="atelier-btn-terracotta inline-flex items-center gap-2 rounded-[6px] px-5 py-3 text-xs sm:text-sm font-semibold cursor-pointer"
                           >
-                            {item.label}
+                            Open 3D Blueprint Studio
+                            <ArrowUpRight className="w-4 h-4 stroke-[2.25]" />
                           </button>
-                        );
-                      })}
+
+                          <button
+                            type="button"
+                            onClick={() => jumpToCollection('contiguous')}
+                            className="atelier-btn-hero-glass inline-flex items-center gap-2 rounded-[6px] px-5 py-3 text-xs sm:text-sm font-semibold cursor-pointer"
+                          >
+                            <Building2 className="w-4 h-4 text-[#F5D6BA]" />
+                            Explore Contiguous Villages
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* === BOTTOM ARCHITECTURAL DOCK: ELEVATED WARM CREAM JOINERY SPEC STRIP === */}
+                  <div className="relative z-10 px-4 sm:px-5 pb-4 sm:pb-5 pt-2">
+                    <div className="rounded-[12px] bg-[#FFF8EA]/95 backdrop-blur-md border border-[#D9CEB8] text-[#4B2D36] px-3.5 py-2.5 shadow-[0_14px_34px_-14px_rgba(43,27,30,0.48)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                      {/* Left: 5-Block Isometric Material Palette Ribbon + Telemetry */}
+                      <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                        <span className="atelier-kicker text-[10px] font-semibold text-[#B54827] shrink-0">
+                          Palette
+                        </span>
+                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                          {activePaletteChips.map((chip) => {
+                            const def = getBlockDef(chip.id);
+                            return (
+                              <span
+                                key={chip.id}
+                                title={def.name}
+                                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D9CEB8] bg-[#F8F3E7] px-2 py-1 text-[11px] font-medium text-[#4B2D36] shrink-0"
+                              >
+                                <BlockIsoIcon def={def} size={16} />
+                                <span className="hidden xl:inline">{chip.label}</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+
+                        <div className="hidden sm:flex items-center gap-2 pl-2.5 border-l border-[#D9CEB8] font-mono text-[11px] text-[#806B6D] shrink-0">
+                          <span className="text-[#4B2D36] font-semibold">
+                            {activeHeroMetrics.w}×{activeHeroMetrics.h}×{activeHeroMetrics.d}
+                          </span>
+                          <span>·</span>
+                          <span>{activeHeroMetrics.total.toLocaleString()} blk</span>
+                          <button
+                            type="button"
+                            onClick={() => onSelectBuild(activeHeroBuild.meta, activeHeroBuild.env)}
+                            className="ml-1 inline-flex items-center gap-0.5 text-[#B54827] hover:text-[#9C3B1E] font-sans font-semibold cursor-pointer"
+                          >
+                            Inspect
+                            <ArrowUpRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Right: 3-Mode Instant Hero Switcher Tabs */}
+                      <div className="flex items-center gap-1 rounded-[8px] bg-[#F1E8D5] border border-[#D9CEB8] p-1 shrink-0 overflow-x-auto no-scrollbar">
+                        {(
+                          [
+                            { id: 'mansion', label: '01 Mansion Estate' },
+                            { id: 'contiguous', label: '02 Contiguous Village' },
+                            { id: 'orbit3d', label: '03 Live 3D Orbit' },
+                          ] as const
+                        ).map((tab) => {
+                          const active = heroMode === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setHeroMode(tab.id)}
+                              className={`shrink-0 rounded-[6px] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-[#513817] text-[#FFF8EA] shadow-xs'
+                                  : 'text-[#4B2D36] hover:text-[#B54827] hover:bg-[#FFF8EA]/80'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </section>
 
-            <div className="framer-divider mx-auto max-w-[1380px]" />
+            <div className="atelier-divider mx-auto max-w-[1400px]" />
 
             {/* ================================================================
-                SECTION 2: ASYMMETRIC FRAMER BENTO COLLECTIONS SHOWCASE
+                SECTION 2: CURATED COLLECTIONS BENTO (WITH CONTIGUOUS SPOTLIGHT)
                ================================================================ */}
             <section
               ref={collectionsSectionRef}
-              className="mx-auto max-w-[1380px] px-5 sm:px-8 py-16 sm:py-20 space-y-8"
+              className="mx-auto max-w-[1400px] px-4 sm:px-7 py-14 sm:py-18 space-y-8"
             >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-xl">
-                  <div className="font-mono-cad text-[11px] text-[#E5A95E]">
+                  <div className="atelier-kicker inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#B54827]">
+                    <Sparkles className="w-3.5 h-3.5" />
                     CURATED ARCHITECTURE
                   </div>
-                  <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#FAFAFA] leading-tight">
-                    Signature collections engineered for every biome.
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#4B2D36] leading-[1.12]">
+                    Contiguous villages & signature homes for every biome.
                   </h2>
                 </div>
-                <p className="text-xs sm:text-sm text-[#71717A] max-w-sm">
-                  Every collection is generated from dedicated structural rules—never copied templates or simple recolors.
+                <p className="text-xs sm:text-sm text-[#806B6D] max-w-sm leading-relaxed">
+                  Every blueprint is generated from authentic Minecraft structural rules — deep timber joinery, overhanging eaves, and zero generic boxes.
                 </p>
               </div>
 
-              {/* True Asymmetric Bento Grid */}
+              {/* Asymmetric Architectural Bento Grid */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                {/* Large Bento 1: Two-Tone Luxury Mansions (7 cols) */}
+                {/* FLAGSHIP BENTO 1: Contiguous & Connected Houses (7 cols) */}
                 <button
                   type="button"
-                  onClick={() => jumpToCollection('modern', '2-Color Mansion')}
+                  onClick={() => jumpToCollection('contiguous')}
                   onMouseMove={handleSpotlightMove}
-                  className="framer-bento framer-card md:col-span-7 group rounded-[22px] overflow-hidden text-left flex flex-col cursor-pointer"
+                  className="atelier-bento atelier-card md:col-span-7 group rounded-[14px] overflow-hidden text-left flex flex-col cursor-pointer"
                 >
-                  <div className="relative h-[260px] sm:h-[300px] w-full bg-[#08080A] border-b border-white/[0.06]">
-                    <IsometricThumbnail
-                      meta={bentoSamples.mansion}
-                      width={720}
-                      height={300}
-                      interactiveControls={false}
+                  <div className="relative h-[265px] sm:h-[305px] w-full bg-[#201A19] border-b border-[#D9CEB8] overflow-hidden">
+                    <img
+                      src="/hero-contiguous.jpg"
+                      alt="Contiguous Minecraft canal and cliffside connected houses"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
                     />
-                    <span className="absolute top-4 left-4 rounded-full bg-black/65 border border-white/15 px-3 py-1 font-mono-cad text-[10px] text-[#FAFAFA] backdrop-blur-md">
-                      {catCount('modern')} DESIGNS
-                    </span>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#201A19]/75 via-transparent to-transparent" />
+                    <div className="absolute top-4 left-4 flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#2D6A4F] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase text-white shadow-sm">
+                        <Building2 className="w-3 h-3" />
+                        NEW · {contiguousCount > 0 ? `${contiguousCount} COMPOUNDS` : 'CONNECTED COLLECTION'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="p-6 flex items-end justify-between gap-4">
+                  <div className="p-6 flex items-end justify-between gap-4 flex-1">
                     <div>
-                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#FAFAFA]">
-                        Two-Tone Grand Mansions & Villas
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[#4B2D36] group-hover:text-[#B54827] transition-colors">
+                        Contiguous & Connected Houses
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1.5 max-w-md">
-                        Symmetrical 2-floor estates, alpine ski chalets, gothic twin-spire manors, and courtyard haciendas crafted in disciplined 2-color palettes.
+                      <p className="text-xs sm:text-sm text-[#806B6D] mt-1.5 max-w-lg leading-relaxed">
+                        Amsterdam canal townhouse rows, terraced Cinque Terre slopes, covered stone-arch twin cliff villas, medieval guild courtyards, and linked canopy treehouse villages.
                       </p>
                     </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[#FAFAFA] group-hover:bg-[#FAFAFA] group-hover:text-[#050506] transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#D9CEB8] bg-[#F1E8D5] text-[#4B2D36] group-hover:bg-[#B54827] group-hover:border-[#B54827] group-hover:text-white transition-colors">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </div>
                 </button>
 
-                {/* Tall Bento 2: Sculpted Mountain & Waterfall Caves (5 cols) */}
+                {/* BENTO 2: Two-Tone Grand Mansions & Villas (5 cols) */}
                 <button
                   type="button"
-                  onClick={() => jumpToCollection('underground')}
+                  onClick={() => jumpToCollection('modern')}
                   onMouseMove={handleSpotlightMove}
-                  className="framer-bento framer-card md:col-span-5 group rounded-[22px] overflow-hidden text-left flex flex-col cursor-pointer"
+                  className="atelier-bento atelier-card md:col-span-5 group rounded-[14px] overflow-hidden text-left flex flex-col cursor-pointer"
                 >
-                  <div className="relative h-[260px] sm:h-[300px] w-full bg-[#08080A] border-b border-white/[0.06]">
+                  <div className="relative h-[265px] sm:h-[305px] w-full atelier-plinth border-b border-[#D9CEB8] overflow-hidden">
                     <IsometricThumbnail
-                      meta={bentoSamples.cave}
-                      width={520}
-                      height={300}
+                      meta={bentoSamples.mansion}
+                      width={540}
+                      height={305}
                       interactiveControls={false}
                     />
-                    <span className="absolute top-4 left-4 rounded-full bg-black/65 border border-white/15 px-3 py-1 font-mono-cad text-[10px] text-[#FAFAFA] backdrop-blur-md">
-                      {catCount('underground')} DESIGNS
+                    <span className="absolute top-4 left-4 rounded-[6px] bg-[#161211]/85 border border-[#F8F3E7]/20 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] uppercase text-[#F5D6BA] backdrop-blur-md">
+                      {catCount('modern')} DESIGNS
                     </span>
                   </div>
                   <div className="p-6 flex items-end justify-between gap-4 flex-1">
                     <div>
-                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#FAFAFA]">
-                        Cave Houses & Cliff Strongholds
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[#4B2D36] group-hover:text-[#B54827] transition-colors">
+                        Grand Mansions & Cliff Villas
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1.5">
-                        Arched mountain cave homes, curtain-waterfall cliff mansions, ice-spire caverns, and skull-mouth bases.
+                      <p className="text-xs sm:text-sm text-[#806B6D] mt-1.5 leading-relaxed">
+                        Timber-and-deepslate survival estates, Fallingwater cantilevers, infinity glass villas, and symmetrical two-tone manors.
                       </p>
                     </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[#FAFAFA] group-hover:bg-[#FAFAFA] group-hover:text-[#050506] transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#D9CEB8] bg-[#F1E8D5] text-[#4B2D36] group-hover:bg-[#513817] group-hover:border-[#513817] group-hover:text-white transition-colors">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </div>
@@ -585,25 +888,25 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 {(
                   [
                     {
+                      meta: bentoSamples.cave,
+                      cat: 'underground' as CategoryId,
+                      title: 'Cave Houses & Cliff Strongholds',
+                      desc: 'Arched mountain caves, waterfall grotto mansions, ice-spire caverns, and cantilevered ravine sanctuaries.',
+                      count: catCount('underground'),
+                    },
+                    {
                       meta: bentoSamples.sky,
                       cat: 'cottages' as CategoryId,
-                      title: 'Treehouses & Sky Islands',
-                      desc: 'Organic canopy treehouses, floating rock sanctuaries, wizard observatories, and storybook cottages.',
+                      title: 'Botanical Cottages & Treehouses',
+                      desc: 'Moss-roofed storybook cottages, apothecary copper cupolas, canopy treehouses, and floating sky islands.',
                       count: catCount('cottages'),
                     },
                     {
                       meta: bentoSamples.ryokan,
                       cat: 'medieval' as CategoryId,
                       title: 'Ryokans, Shrines & Keeps',
-                      desc: 'Hot-spring Japanese ryokans, bamboo cliff shrines, Venetian canal houses, and four-turret keeps.',
+                      desc: 'Kyoto sakura shogun villas, hot-spring ryokans, Amalfi terracotta homes, and stone-turret keeps.',
                       count: catCount('medieval'),
-                    },
-                    {
-                      meta: bentoSamples.windmill,
-                      cat: 'farms' as CategoryId,
-                      title: 'Windmills, Mills & Farms',
-                      desc: 'Giant sail windmills, riverside waterwheel mills, crop towers, barns, and functional villager halls.',
-                      count: catCount('farms'),
                     },
                   ] as const
                 ).map((item) => (
@@ -612,56 +915,56 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                     type="button"
                     onClick={() => jumpToCollection(item.cat)}
                     onMouseMove={handleSpotlightMove}
-                    className="framer-bento framer-card md:col-span-4 group rounded-[22px] overflow-hidden text-left flex flex-col cursor-pointer"
+                    className="atelier-bento atelier-card md:col-span-4 group rounded-[14px] overflow-hidden text-left flex flex-col cursor-pointer"
                   >
-                    <div className="relative h-[195px] w-full bg-[#08080A] border-b border-white/[0.06]">
+                    <div className="relative h-[195px] w-full atelier-plinth border-b border-[#D9CEB8]">
                       <IsometricThumbnail
                         meta={item.meta}
                         width={420}
                         height={195}
                         interactiveControls={false}
                       />
-                      <span className="absolute top-3.5 left-3.5 rounded-full bg-black/65 border border-white/15 px-2.5 py-0.5 font-mono-cad text-[10px] text-[#D4D4D8] backdrop-blur-md">
+                      <span className="absolute top-3.5 left-3.5 rounded-[6px] bg-[#161211]/85 border border-[#F8F3E7]/18 px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase text-[#F8F3E7] backdrop-blur-md">
                         {item.count} DESIGNS
                       </span>
                     </div>
                     <div className="p-5 flex items-end justify-between gap-3 flex-1">
                       <div>
-                        <h3 className="font-display text-base sm:text-lg font-semibold text-[#FAFAFA]">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-[#4B2D36] group-hover:text-[#B54827] transition-colors">
                           {item.title}
                         </h3>
-                        <p className="text-xs text-[#71717A] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#806B6D] mt-1 leading-relaxed">
                           {item.desc}
                         </p>
                       </div>
-                      <ArrowUpRight className="w-4 h-4 shrink-0 text-[#71717A] group-hover:text-white transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 shrink-0 text-[#806B6D] group-hover:text-[#B54827] transition-colors" />
                     </div>
                   </button>
                 ))}
               </div>
             </section>
 
-            <div className="framer-divider mx-auto max-w-[1380px]" />
+            <div className="atelier-divider mx-auto max-w-[1400px]" />
 
             {/* ================================================================
                 SECTION 3: 32 LIVING 3D WORLD ENVIRONMENTS STUDIO BAND
                ================================================================ */}
             <section
               ref={worldsSectionRef}
-              className="mx-auto max-w-[1380px] px-5 sm:px-8 py-16 sm:py-20 space-y-8"
+              className="mx-auto max-w-[1400px] px-4 sm:px-7 py-14 sm:py-18 space-y-8"
             >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-xl">
-                  <div className="inline-flex items-center gap-1.5 font-mono-cad text-[11px] text-[#E5A95E]">
+                  <div className="atelier-kicker inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2D6A4F]">
                     <Globe2 className="w-3.5 h-3.5" />
-                    32 SURROUNDING 3D ENVIRONMENTS
+                    32 SURROUNDING 3D OVERWORLD BIOMES
                   </div>
-                  <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#FAFAFA] leading-tight">
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#4B2D36] leading-[1.12]">
                     Preview any house inside a living landscape.
                   </h2>
                 </div>
-                <p className="text-xs sm:text-sm text-[#71717A] max-w-sm">
-                  Click any terrain below to launch the 3D Studio wrapped directly in that mountain, meadow, forest, lagoon, or cavern world.
+                <p className="text-xs sm:text-sm text-[#806B6D] max-w-sm leading-relaxed">
+                  Click any biome below to launch the 3D Studio wrapped directly in that mountain gorge, sakura grove, lagoon, or cavern terrain.
                 </p>
               </div>
 
@@ -670,19 +973,19 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   <button
                     key={world.id}
                     type="button"
-                    onClick={() => onSelectBuild(activeHero.meta, world.id)}
+                    onClick={() => onSelectBuild(activeHeroBuild.meta, world.id)}
                     onMouseMove={handleSpotlightMove}
-                    className="framer-card group rounded-2xl p-5 text-left flex flex-col justify-between gap-5 cursor-pointer"
+                    className="atelier-card group rounded-[14px] p-5 text-left flex flex-col justify-between gap-5 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-cad text-[10px] text-[#71717A] border border-white/[0.08] rounded-full px-2.5 py-0.5">
+                      <span className="font-mono text-[10px] font-medium tracking-[0.04em] uppercase text-[#513817] border border-[#D9CEB8] bg-[#F1E8D5] rounded-[5px] px-2 py-0.5">
                         {world.group}
                       </span>
                       <div className="flex items-center gap-1">
                         {world.swatches.map((hex, i) => (
                           <span
                             key={i}
-                            className="h-3 w-3 rounded-full border border-white/20"
+                            className="h-3 w-3 rounded-[3px] border border-[#4B2D36]/20"
                             style={{ backgroundColor: hex }}
                           />
                         ))}
@@ -690,16 +993,16 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                     </div>
 
                     <div>
-                      <h3 className="font-display text-sm font-semibold text-[#FAFAFA] group-hover:text-white">
+                      <h3 className="font-display text-base font-bold text-[#4B2D36] group-hover:text-[#B54827] transition-colors">
                         {world.name}
                       </h3>
-                      <p className="text-xs text-[#71717A] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#806B6D] mt-1 leading-relaxed">
                         {world.subtitle}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] text-[11px] text-[#A1A1AA] group-hover:text-[#FAFAFA]">
-                      <span>Launch in this world</span>
+                    <div className="flex items-center justify-between pt-3 border-t border-[#D9CEB8] text-[11px] font-semibold text-[#513817] group-hover:text-[#B54827] transition-colors">
+                      <span>Launch in this biome</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
                   </button>
@@ -707,36 +1010,38 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               </div>
             </section>
 
-            <div className="framer-divider mx-auto max-w-[1380px]" />
+            <div className="atelier-divider mx-auto max-w-[1400px]" />
           </>
         )}
 
         {/* ================================================================
-            SECTION 4: FULL 360-BLUEPRINT INTERACTIVE ARCHIVE
+            SECTION 4: COMPLETE 408-BUILD ARCHITECTURAL ARCHIVE
            ================================================================ */}
         <section
           ref={archiveSectionRef}
-          className="mx-auto max-w-[1380px] px-5 sm:px-8 py-12 sm:py-16 space-y-6"
+          className="mx-auto max-w-[1400px] px-4 sm:px-7 py-12 sm:py-16 space-y-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="font-mono-cad text-[11px] text-[#E5A95E]">
-                COMPLETE ARCHIVE
+              <div className="atelier-kicker text-[11px] font-semibold text-[#B54827]">
+                COMPLETE ARCHITECTURAL ARCHIVE
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#FAFAFA] mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#4B2D36] mt-1">
                 Explore all {ALL_BLUEPRINTS.length} blueprints
               </h2>
             </div>
 
             <div className="flex items-center gap-2.5">
               {/* View Density Toggle (3-Col Editorial / 4-Col Compact) */}
-              <div className="hidden lg:flex items-center rounded-full border border-white/[0.08] bg-[#0C0C0F] p-0.5">
+              <div className="hidden lg:flex items-center rounded-[8px] border border-[#D9CEB8] bg-[#FFF8EA] p-0.5">
                 <button
                   type="button"
                   onClick={() => setDensity(3)}
                   title="Editorial 3-column grid"
-                  className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                    density === 3 ? 'bg-white/[0.12] text-white' : 'text-[#71717A] hover:text-white'
+                  className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                    density === 3
+                      ? 'bg-[#513817] text-[#FFF8EA]'
+                      : 'text-[#806B6D] hover:text-[#4B2D36]'
                   }`}
                 >
                   <Columns3 className="w-3.5 h-3.5" />
@@ -745,22 +1050,24 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   type="button"
                   onClick={() => setDensity(4)}
                   title="Compact 4-column grid"
-                  className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                    density === 4 ? 'bg-white/[0.12] text-white' : 'text-[#71717A] hover:text-white'
+                  className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
+                    density === 4
+                      ? 'bg-[#513817] text-[#FFF8EA]'
+                      : 'text-[#806B6D] hover:text-[#4B2D36]'
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="flex rounded-full border border-white/[0.08] bg-[#0C0C0F] p-0.5">
+              <div className="flex rounded-[8px] border border-[#D9CEB8] bg-[#FFF8EA] p-0.5">
                 <button
                   type="button"
                   onClick={() => setSortMode('featured')}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`rounded-[6px] px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                     sortMode === 'featured'
-                      ? 'bg-white/[0.12] text-[#FAFAFA]'
-                      : 'text-[#71717A] hover:text-[#D4D4D8]'
+                      ? 'bg-[#513817] text-[#FFF8EA]'
+                      : 'text-[#806B6D] hover:text-[#4B2D36]'
                   }`}
                 >
                   Curated
@@ -768,23 +1075,23 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSortMode('index')}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`rounded-[6px] px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                     sortMode === 'index'
-                      ? 'bg-white/[0.12] text-[#FAFAFA]'
-                      : 'text-[#71717A] hover:text-[#D4D4D8]'
+                      ? 'bg-[#513817] text-[#FFF8EA]'
+                      : 'text-[#806B6D] hover:text-[#4B2D36]'
                   }`}
                 >
                   #001–{ALL_BLUEPRINTS.length}
                 </button>
               </div>
 
-              <span className="font-mono-cad text-xs text-[#71717A]">
+              <span className="font-mono text-xs font-medium text-[#806B6D]">
                 {filtered.length}/{ALL_BLUEPRINTS.length}
               </span>
             </div>
           </div>
 
-          {/* Monochrome Category Rail */}
+          {/* Warm Cream Category Rail */}
           <div className="flex items-center gap-3">
             <div
               ref={carouselRef}
@@ -792,6 +1099,11 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             >
               {CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat.id;
+                const IconComp =
+                  (cat.icon && CATEGORY_ICONS[cat.icon]) ||
+                  CATEGORY_ICONS[cat.id] ||
+                  Layers;
+                const isContiguous = cat.id === 'contiguous';
                 return (
                   <button
                     key={cat.id}
@@ -800,14 +1112,19 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                       setSelectedCategory(cat.id);
                       setVisibleLimit(36);
                     }}
-                    className={`shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-all cursor-pointer ${
+                    className={`shrink-0 flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#FAFAFA] text-[#050506] border-[#FAFAFA]'
-                        : 'bg-[#0C0C0F] text-[#A1A1AA] border-white/[0.08] hover:text-[#FAFAFA] hover:border-white/20'
+                        ? isContiguous
+                          ? 'bg-[#2D6A4F] text-white border-[#2D6A4F] shadow-xs'
+                          : 'bg-[#513817] text-[#FFF8EA] border-[#513817] shadow-xs'
+                        : isContiguous
+                        ? 'bg-[#EDF4EF] text-[#2D6A4F] border-[#2D6A4F]/35 hover:border-[#2D6A4F] hover:bg-[#E2EFE6]'
+                        : 'bg-[#FFF8EA] text-[#4B2D36] border-[#D9CEB8] hover:border-[#B54827] hover:text-[#B54827]'
                     }`}
                   >
+                    <IconComp className="w-3.5 h-3.5 shrink-0 opacity-90" />
                     <span>{cat.label}</span>
-                    <span className="font-mono-cad text-[10px] opacity-60">{cat.count}</span>
+                    <span className="font-mono text-[10px] opacity-75">{cat.count}</span>
                   </button>
                 );
               })}
@@ -818,7 +1135,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 type="button"
                 onClick={() => scrollCarousel(-1)}
                 aria-label="Scroll categories left"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.09] bg-[#0C0C0F] text-[#A1A1AA] hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -826,54 +1143,44 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 type="button"
                 onClick={() => scrollCarousel(1)}
                 aria-label="Scroll categories right"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.09] bg-[#0C0C0F] text-[#A1A1AA] hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Minimal Filter Toolbar */}
-          <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-white/[0.07]">
+          {/* Filter Toolbar */}
+          <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#D9CEB8]">
             <button
               type="button"
               onClick={() => setShowFilters((v) => !v)}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 showFilters || activeFilterCount > 0
-                  ? 'border-white/25 bg-white/[0.09] text-[#FAFAFA]'
-                  : 'border-white/[0.08] bg-[#0C0C0F] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                  ? 'border-[#B54827] bg-[#B54827] text-white'
+                  : 'border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] hover:border-[#B54827]'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               Filters
               {activeFilterCount > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E5A95E] px-1 font-mono-cad text-[10px] font-semibold text-[#050506]">
+                <span className="flex h-4 min-w-[16px] items-center justify-center rounded bg-[#FFF8EA] px-1 font-mono text-[10px] font-semibold text-[#B54827]">
                   {activeFilterCount}
                 </span>
               )}
             </button>
 
-            {(
-              [
-                '2-Color Mansion',
-                'Waterfall Cave',
-                'Treehouse',
-                'Sky Island',
-                'Ryokan Onsen',
-                'Alpine Chalet',
-                'Windmill',
-              ] as const
-            ).map((st) => {
+            {quickStyleChips.map((st) => {
               const active = styleFilter === st;
               return (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStyleFilter(active ? 'All' : st)}
-                  className={`hidden md:inline-flex rounded-full border px-3 py-1.5 text-xs transition-colors cursor-pointer ${
+                  className={`hidden md:inline-flex rounded-[6px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#E5A95E]/60 bg-[#E5A95E]/15 text-[#F3CA92]'
-                      : 'border-white/[0.07] bg-transparent text-[#71717A] hover:text-[#D4D4D8] hover:border-white/15'
+                      ? 'border-[#B54827] bg-[#B54827] text-white font-semibold'
+                      : 'border-[#D9CEB8] bg-[#FFF8EA] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827]'
                   }`}
                 >
                   {st}
@@ -885,7 +1192,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+                className="ml-auto inline-flex items-center gap-1 rounded-[6px] px-3 py-1 text-xs font-semibold text-[#B54827] hover:bg-[#F1E8D5] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 Clear all
@@ -893,11 +1200,11 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             )}
           </div>
 
-          {/* Expandable Monochrome Filter Drawer (Zero Dropdowns) */}
+          {/* Expandable Warm Cream Filter Drawer */}
           {showFilters && (
-            <div className="framer-surface rounded-2xl p-4 space-y-3.5">
+            <div className="atelier-surface rounded-[14px] p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#050506] p-0.5">
+                <div className="flex items-center gap-1 rounded-[8px] border border-[#D9CEB8] bg-[#F1E8D5] p-0.5">
                   {(
                     [
                       ['style', 'Style'],
@@ -909,10 +1216,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                       key={id}
                       type="button"
                       onClick={() => setActiveLens(id)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`rounded-[6px] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                         activeLens === id
-                          ? 'bg-[#FAFAFA] text-[#050506]'
-                          : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                          ? 'bg-[#513817] text-[#FFF8EA]'
+                          : 'text-[#4B2D36] hover:text-[#B54827]'
                       }`}
                     >
                       {label}
@@ -921,16 +1228,16 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] text-[#71717A] mr-1">Difficulty</span>
+                  <span className="text-[11px] font-medium text-[#806B6D] mr-1">Difficulty</span>
                   {FILTER_DIFFICULTIES.map((df) => (
                     <button
                       key={df}
                       type="button"
                       onClick={() => setDiffFilter(df)}
-                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`rounded-[6px] border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                         diffFilter === df
-                          ? 'bg-[#FAFAFA] text-[#050506] border-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-[#050506] text-[#A1A1AA] hover:text-white'
+                          ? 'bg-[#513817] text-[#FFF8EA] border-[#513817]'
+                          : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827]'
                       }`}
                     >
                       {df}
@@ -946,10 +1253,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                       key={st}
                       type="button"
                       onClick={() => setStyleFilter(st)}
-                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`rounded-[6px] border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                         styleFilter === st
-                          ? 'bg-[#FAFAFA] text-[#050506] border-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-[#050506] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                          ? 'bg-[#B54827] text-white border-[#B54827] font-semibold'
+                          : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827]'
                       }`}
                     >
                       {st}
@@ -962,10 +1269,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                       key={bm}
                       type="button"
                       onClick={() => setBiomeFilter(bm)}
-                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`rounded-[6px] border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                         biomeFilter === bm
-                          ? 'bg-[#FAFAFA] text-[#050506] border-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-[#050506] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                          ? 'bg-[#B54827] text-white border-[#B54827] font-semibold'
+                          : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827]'
                       }`}
                     >
                       {bm}
@@ -978,10 +1285,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                       key={sz}
                       type="button"
                       onClick={() => setSizeFilter(sz)}
-                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`rounded-[6px] border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                         sizeFilter === sz
-                          ? 'bg-[#FAFAFA] text-[#050506] border-[#FAFAFA]'
-                          : 'border-white/[0.08] bg-[#050506] text-[#A1A1AA] hover:text-white hover:border-white/20'
+                          ? 'bg-[#B54827] text-white border-[#B54827] font-semibold'
+                          : 'border-[#D9CEB8] bg-[#F8F3E7] text-[#4B2D36] hover:border-[#B54827] hover:text-[#B54827]'
                       }`}
                     >
                       {sz}
@@ -993,18 +1300,18 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
           {/* Blueprint Card Grid */}
           {filtered.length === 0 ? (
-            <div className="framer-surface rounded-2xl py-20 text-center space-y-3">
-              <p className="font-display text-lg font-medium text-[#FAFAFA]">
+            <div className="atelier-surface rounded-[14px] py-20 text-center space-y-3">
+              <p className="font-display text-lg font-bold text-[#4B2D36]">
                 No blueprints match those filters
               </p>
-              <p className="text-xs text-[#71717A]">
+              <p className="text-xs text-[#806B6D]">
                 Clear your search or active filters to return to the full {ALL_BLUEPRINTS.length}
                 -build archive.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-2 rounded-full bg-[#FAFAFA] px-5 py-2 text-xs font-semibold text-[#050506] hover:bg-[#E4E4E7] transition-colors cursor-pointer"
+                className="atelier-btn-terracotta mt-2 rounded-[6px] px-5 py-2 text-xs font-semibold cursor-pointer"
               >
                 Reset filters
               </button>
@@ -1019,16 +1326,17 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 {filtered.slice(0, visibleLimit).map((bp) => {
                   const m = metricsMap.get(bp.id)!;
                   const saved = Boolean(bookmarks[bp.id]);
+                  const isContiguous = bp.category === 'contiguous';
                   return (
                     <article
                       key={bp.id}
                       onMouseMove={handleSpotlightMove}
-                      className="framer-card group relative flex flex-col rounded-2xl overflow-hidden"
+                      className="atelier-card group relative flex flex-col rounded-[14px] overflow-hidden"
                     >
-                      {/* Matte Obsidian 3D Stage */}
+                      {/* Warm Espresso-Slate Museum Plinth for Crisp Voxel Contrast */}
                       <div
                         onClick={() => onSelectBuild(bp)}
-                        className="relative aspect-[16/10] w-full bg-[#08080A] overflow-hidden cursor-pointer border-b border-white/[0.06]"
+                        className="relative aspect-[16/10] w-full atelier-plinth overflow-hidden cursor-pointer border-b border-[#D9CEB8]"
                       >
                         <IsometricThumbnail
                           meta={bp}
@@ -1037,13 +1345,20 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                           height={262}
                         />
 
-                        <span className="pointer-events-none absolute top-3 left-3 font-mono-cad text-[10px] text-[#71717A] tracking-wider">
-                          {String(bp.index).padStart(3, '0')}
-                        </span>
+                        <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5">
+                          <span className="font-mono text-[10px] font-medium text-[#F8F3E7] bg-[#161211]/85 border border-[#F8F3E7]/18 rounded-[5px] px-1.5 py-0.5 tracking-wider">
+                            #{String(bp.index).padStart(3, '0')}
+                          </span>
+                          {isContiguous && (
+                            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-white bg-[#2D6A4F] rounded-[5px] px-1.5 py-0.5">
+                              Connected
+                            </span>
+                          )}
+                        </div>
 
-                        {/* Smooth slide-up Framer hover bar */}
+                        {/* Smooth slide-up Kiln Terracotta hover bar */}
                         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
-                          <span className="rounded-full bg-[#FAFAFA] px-3 py-1 text-[10px] font-semibold text-[#050506] shadow">
+                          <span className="rounded-[6px] bg-[#B54827] px-3 py-1 text-[10px] font-semibold text-white shadow">
                             Open 3D Blueprint
                           </span>
                         </div>
@@ -1057,54 +1372,54 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                           onToggleBookmark(bp.id);
                         }}
                         aria-label={saved ? 'Remove bookmark' : 'Save blueprint'}
-                        className={`absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all cursor-pointer ${
+                        className={`absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-[6px] border backdrop-blur-md transition-all cursor-pointer ${
                           saved
-                            ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#050506]'
-                            : 'bg-black/50 border-white/10 text-[#A1A1AA] opacity-0 group-hover:opacity-100 hover:text-white hover:border-white/25'
+                            ? 'bg-[#B54827] border-[#B54827] text-white'
+                            : 'bg-[#161211]/75 border-[#F8F3E7]/22 text-[#F8F3E7] opacity-0 group-hover:opacity-100 hover:bg-[#B54827] hover:border-[#B54827]'
                         }`}
                       >
                         <Bookmark className="w-3.5 h-3.5" fill={saved ? 'currentColor' : 'none'} />
                       </button>
 
-                      {/* Card Details */}
+                      {/* Warm Cream Card Details */}
                       <button
                         type="button"
                         onClick={() => onSelectBuild(bp)}
                         className="flex flex-1 flex-col p-4 sm:p-5 text-left cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="text-[11px] font-medium text-[#71717A] truncate">
-                            {bp.style} / {bp.biome}
+                          <span className="text-[11px] font-semibold text-[#806B6D] truncate">
+                            {bp.style} · {bp.biome}
                           </span>
                           <div className="flex items-center gap-1 shrink-0">
                             {m.swatches.map((hex, i) => (
                               <span
                                 key={i}
-                                className="h-2.5 w-2.5 rounded-full border border-white/15"
+                                className="h-2.5 w-2.5 rounded-[2px] border border-[#4B2D36]/20"
                                 style={{ backgroundColor: hex }}
                               />
                             ))}
                           </div>
                         </div>
 
-                        <h3 className="font-display text-[15px] font-semibold text-[#FAFAFA] truncate">
+                        <h3 className="font-display text-[16px] font-bold text-[#4B2D36] truncate group-hover:text-[#B54827] transition-colors">
                           {bp.name}
                         </h3>
 
-                        <p className="text-xs text-[#71717A] line-clamp-2 mt-1.5 leading-relaxed">
+                        <p className="text-xs text-[#806B6D] line-clamp-2 mt-1.5 leading-relaxed">
                           {bp.description}
                         </p>
 
-                        <div className="mt-auto pt-4 flex items-center justify-between text-[11px] text-[#71717A] border-t border-white/[0.06]">
-                          <div className="flex items-center gap-3 font-mono-cad">
-                            <span className="text-[#D4D4D8]">
+                        <div className="mt-auto pt-4 flex items-center justify-between text-[11px] text-[#806B6D] border-t border-[#D9CEB8]">
+                          <div className="flex items-center gap-2.5 font-mono">
+                            <span className="text-[#4B2D36] font-semibold">
                               {m.w}×{m.h}×{m.d}
                             </span>
                             <span>{m.total.toLocaleString()} blk</span>
                           </div>
-                          <span className="inline-flex items-center gap-1 font-medium text-[#A1A1AA] group-hover:text-[#FAFAFA] transition-colors">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#513817] group-hover:text-[#B54827] transition-colors">
                             {bp.difficulty}
-                            <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
+                            <ArrowUpRight className="w-3.5 h-3.5 opacity-75 group-hover:opacity-100 transition-opacity" />
                           </span>
                         </div>
                       </button>
@@ -1118,7 +1433,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleLimit((n) => n + 36)}
-                    className="rounded-full border border-white/15 bg-white/[0.04] px-7 py-2.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#FAFAFA] hover:text-[#050506] transition-all cursor-pointer"
+                    className="atelier-btn-vellum rounded-[6px] px-7 py-2.5 text-xs font-semibold cursor-pointer"
                   >
                     Load more blueprints ({filtered.length - visibleLimit} remaining)
                   </button>
@@ -1130,58 +1445,65 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
       </main>
 
       {/* ================================================================
-          SECTION 5: STUDIO EDITORIAL FOOTER
+          SECTION 5: WARM VELLUM ATELIER FOOTER
          ================================================================ */}
-      <footer className="border-t border-white/[0.07] bg-[#040405]">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <footer className="border-t border-[#D9CEB8] bg-[#F1E8D5]">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-7 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#FAFAFA] text-[#050506]">
-                <Box className="w-3.5 h-3.5 stroke-[2.25]" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#FFF8EA] border border-[#D9CEB8]">
+                <BlockIsoIcon def={grassBlockDef} size={20} />
               </span>
-              <span className="font-display text-sm font-semibold text-[#FAFAFA]">
+              <span className="font-display text-base font-bold text-[#4B2D36]">
                 CraftBlueprint 3D
               </span>
             </div>
-            <p className="text-xs text-[#71717A] max-w-sm">
-              {ALL_BLUEPRINTS.length} procedurally engineered Minecraft architectures, 32 live 3D surrounding environments, and step-by-step survival plans.
+            <p className="text-xs text-[#806B6D] max-w-sm leading-relaxed">
+              {ALL_BLUEPRINTS.length} procedurally engineered Minecraft architectures, contiguous multi-house compounds, 32 live 3D biomes, and step-by-step survival plans.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-xs text-[#71717A]">
+          <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#513817]">
             <button
               type="button"
-              onClick={() => jumpToCollection('modern', '2-Color Mansion')}
-              className="hover:text-white transition-colors cursor-pointer"
+              onClick={() => jumpToCollection('contiguous')}
+              className="text-[#2D6A4F] hover:text-[#1F4E3A] transition-colors cursor-pointer"
             >
-              Mansions
+              Contiguous Villages
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToCollection('modern')}
+              className="hover:text-[#B54827] transition-colors cursor-pointer"
+            >
+              Mansions & Villas
             </button>
             <button
               type="button"
               onClick={() => jumpToCollection('underground')}
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-[#B54827] transition-colors cursor-pointer"
             >
               Cave Houses
             </button>
             <button
               type="button"
               onClick={() => jumpToCollection('cottages')}
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-[#B54827] transition-colors cursor-pointer"
             >
               Treehouses & Isles
             </button>
             <button
               type="button"
               onClick={() => jumpToCollection('medieval')}
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-[#B54827] transition-colors cursor-pointer"
             >
-              Ryokans & Castles
+              Ryokans & Keeps
             </button>
             <a
               href="https://github.com/Huzaifa1474/Minecraft-Blueprints"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[#D4D4D8] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 text-[#4B2D36] hover:text-[#B54827] transition-colors"
             >
               GitHub
               <ArrowUpRight className="w-3 h-3" />

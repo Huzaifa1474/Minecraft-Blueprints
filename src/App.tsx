@@ -5,6 +5,7 @@ import { BuilderWorkspace } from './components/BuilderWorkspace';
 
 export function App() {
   const [activeBuild, setActiveBuild] = useState<BlueprintMeta | null>(null);
+  const [initialEnvId, setInitialEnvId] = useState<string>('auto');
   const [bookmarks, setBookmarks] = useState<Record<string, boolean>>(() => {
     try {
       const raw = localStorage.getItem('cb3d:bookmarks');
@@ -26,11 +27,17 @@ export function App() {
     setBookmarks((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleSelectBuild = (meta: BlueprintMeta, envId?: string) => {
+    setInitialEnvId(envId || 'auto');
+    setActiveBuild(meta);
+  };
+
   const handleNavigateBuild = (dir: -1 | 1) => {
     if (!activeBuild) return;
     const idx = ALL_BLUEPRINTS.findIndex((b) => b.id === activeBuild.id);
     if (idx < 0) return;
     const nextIdx = (idx + dir + ALL_BLUEPRINTS.length) % ALL_BLUEPRINTS.length;
+    setInitialEnvId('auto');
     setActiveBuild(ALL_BLUEPRINTS[nextIdx]);
   };
 
@@ -38,6 +45,7 @@ export function App() {
     return (
       <BuilderWorkspace
         meta={activeBuild}
+        initialEnvId={initialEnvId}
         onBack={() => setActiveBuild(null)}
         onNavigateBuild={handleNavigateBuild}
         bookmarked={Boolean(bookmarks[activeBuild.id])}
@@ -48,7 +56,7 @@ export function App() {
 
   return (
     <GalleryView
-      onSelectBuild={setActiveBuild}
+      onSelectBuild={handleSelectBuild}
       bookmarks={bookmarks}
       onToggleBookmark={toggleBookmark}
     />

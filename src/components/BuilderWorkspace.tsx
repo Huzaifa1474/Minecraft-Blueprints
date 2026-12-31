@@ -42,6 +42,7 @@ import { BlockIsoIcon } from './BlockIsoIcon';
 
 interface Props {
   meta: BlueprintMeta;
+  initialEnvId?: string;
   onBack: () => void;
   onNavigateBuild: (dir: -1 | 1) => void;
   bookmarked: boolean;
@@ -50,6 +51,7 @@ interface Props {
 
 export const BuilderWorkspace: React.FC<Props> = ({
   meta,
+  initialEnvId = 'auto',
   onBack,
   onNavigateBuild,
   bookmarked,
@@ -72,7 +74,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
   const [ghostPreview, setGhostPreview] = useState(true);
   const [autoRotate, setAutoRotate] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
-  const [envChoice, setEnvChoice] = useState<string>('auto');
+  const [envChoice, setEnvChoice] = useState<string>(initialEnvId);
   const [showEnvPicker, setShowEnvPicker] = useState(false);
   const [activeEnvGroup, setActiveEnvGroup] = useState<EnvGroup>('Mountains');
   const [cameraPreset, setCameraPreset] = useState<{ mode: CameraPreset; seq: number }>({
@@ -108,6 +110,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
 
   useEffect(() => {
     setPaletteId(meta.defaultPaletteId || 'original');
+    setEnvChoice(initialEnvId);
     setCurrentPhase(6);
     setStepOnly(false);
     setIsPlaying(false);
@@ -123,7 +126,7 @@ export const BuilderWorkspace: React.FC<Props> = ({
     } catch {
       setCheckedMaterials({});
     }
-  }, [meta.id, meta.defaultPaletteId, build.height]);
+  }, [meta.id, meta.defaultPaletteId, build.height, initialEnvId]);
 
   useEffect(() => {
     try {

@@ -1,21 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #050505;
+  --bg-canvas: #050506;
   --bg-stage: #09090B;
-  --bg-surface: #0F0F12;
-  --bg-elevated: #16161A;
-  --bg-hover: #1D1D22;
+  --bg-surface: #0E0E12;
+  --bg-elevated: #15151A;
+  --bg-hover: #1C1C22;
   --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-strong: rgba(255, 255, 255, 0.2);
   --ink-primary: #FAFAFA;
   --ink-secondary: #A1A1AA;
-  --ink-muted: #52525B;
+  --ink-muted: #63636E;
   --accent-warm: #E5A95E;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -32,7 +36,7 @@ body,
 
 .font-display {
   font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .font-mono-cad {
@@ -40,46 +44,115 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Framer-grade subtle ambient studio glow at top of viewport */
+/* Signature Framer atmospheric top studio beam */
 .framer-ambient {
-  background-image: radial-gradient(
-    ellipse 70% 42% at 50% -6%,
-    rgba(255, 255, 255, 0.055) 0%,
-    rgba(229, 169, 94, 0.025) 45%,
-    transparent 75%
-  );
+  background-color: #050506;
+  background-image:
+    radial-gradient(ellipse 80% 38% at 50% -4%, rgba(255, 255, 255, 0.08) 0%, rgba(229, 169, 94, 0.035) 40%, transparent 72%),
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.03), transparent 35%),
+    radial-gradient(circle at 82% 16%, rgba(229, 169, 94, 0.03), transparent 35%);
 }
 
-/* Museum-grade obsidian architectural card */
+/* Staggered Framer blur-reveal entrance animations */
+@keyframes framerReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.framer-reveal {
+  animation: framerReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.framer-delay-1 {
+  animation-delay: 80ms;
+}
+.framer-delay-2 {
+  animation-delay: 160ms;
+}
+.framer-delay-3 {
+  animation-delay: 240ms;
+}
+
+/* Bento & Gallery cards with cursor-tracked radial spotlight sheen */
 .framer-card {
-  background: #0C0C0F;
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-  transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 220ms ease;
+  position: relative;
+  background: linear-gradient(180deg, rgba(20, 20, 25, 0.92) 0%, rgba(11, 11, 14, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.055),
+    0 18px 38px -22px rgba(0, 0, 0, 0.9);
+  transition:
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.framer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, 0.075),
+    transparent 55%
+  );
+  z-index: 2;
 }
 
 .framer-card:hover {
-  background: #111115;
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 28px 54px -22px rgba(0, 0, 0, 0.95);
+}
+
+.framer-card:hover::before {
+  opacity: 1;
+}
+
+.framer-bento {
+  position: relative;
+  background: linear-gradient(155deg, rgba(22, 22, 27, 0.95) 0%, rgba(10, 10, 13, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 24px 48px -24px rgba(0, 0, 0, 0.95);
+  transition:
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.framer-bento:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-3px);
 }
 
 .framer-surface {
-  background: #0B0B0E;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.035);
+  background: rgba(12, 12, 15, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
 }
 
 .framer-hud {
-  background: rgba(10, 10, 12, 0.8);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 10, 13, 0.78);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 20px 40px -16px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 20px 44px -16px rgba(0, 0, 0, 0.88);
 }
 
 /* Fine architectural dot grid for 2D blueprint slice */
@@ -91,14 +164,24 @@ body,
   background-size: 24px 24px;
 }
 
-/* Crisp keyboard focus */
+/* Subtle horizontal shimmer hairlines */
+.framer-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 20%,
+    rgba(255, 255, 255, 0.12) 80%,
+    transparent 100%
+  );
+}
+
 button:focus-visible,
 input:focus-visible {
   outline: 1.5px solid #FAFAFA;
   outline-offset: 2px;
 }
 
-/* Minimal monochrome scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -109,12 +192,12 @@ input:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .no-scrollbar::-webkit-scrollbar {
